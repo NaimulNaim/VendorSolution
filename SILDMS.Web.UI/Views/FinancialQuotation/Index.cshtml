@@ -436,6 +436,7 @@
                                             Per <span class="text-danger">*</span>
                                         </label>
                                         <input type="number"
+                                               id="Per"
                                                class="form-control text-end"
                                                ng-model="FinancialQuotationDetail.Per"
                                                ng-init="FinancialQuotationDetail.Per=1">
@@ -970,6 +971,7 @@
                                             Per <span class="text-danger">*</span>
                                         </label>
                                         <input type="number"
+                                                id="Per1"
                                                class="form-control text-end"
                                                ng-model="FinancialQuotationDetail.Per"
                                                ng-init="FinancialQuotationDetail.Per=1">
@@ -2234,10 +2236,21 @@
                 }
 
                 // Per
-                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+                //if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+                //    toastr.error("Per is required and must be greater than 0.");
+                //    return false;
+                //}
+
+
+                var per = $("#Per1").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
+
+
+
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -2314,7 +2327,9 @@
                 }
 
                 // Per (assign an ID if not present)
-                if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
+                var per = $("#Per").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
@@ -2885,10 +2900,24 @@
                 }
 
                 // Per
-                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+            
+                //    if ($("#Per").val() === "") {
+                //    toastr.error("Per is required and must be greater than 0.");
+                //    return false;
+                //}
+
+                var per = $("#Per1").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
+
+
+
+
+
+
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -2963,7 +2992,7 @@
                     toastr.error("Price is required and must be greater than 0.");
                     return false;
                 }
-
+                var per = $("#Per").val();
                 // Per (assign an ID if not present)
                 if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
