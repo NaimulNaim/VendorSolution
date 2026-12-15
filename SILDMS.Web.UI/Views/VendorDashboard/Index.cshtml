@@ -4,439 +4,476 @@
 }
 
 <style>
-    *, *::before, *::after {
-        box-sizing: border-box;
-    }
-
-
-    html {
-        zoom: 90%;
-    }
-
-    /* ── Summary boxes ── */
-    .link_total_bm {
-        color: black;
-        font-weight: bold;
-    }
-
-    .link_within_bm {
-        color: green;
-        font-weight: bold;
-    }
-
-    .link_out_bm {
-        color: firebrick;
-        font-weight: bold;
-    }
-
-        .link_total_bm:hover, .link_within_bm:hover, .link_out_bm:hover {
-            color: #0091EA !important;
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
-    .global-search {
-        height: 34px;
-    }
 
-    .btn-round {
-        border-radius: 17px;
-    }
-
-    .box.box-solid.box-primary > .box-header {
-        text-align: center;
-    }
-
-    .box.box-solid.box-primary > .box-headerVCMS {
-        color: #fff;
-        background: #9fc17b;
-        background-color: #689b6d;
-    }
-
-    /* Summary card */
-    .divBox {
-        background-color: #c4e7f3;
-        border-radius: 10px;
-        padding: 10px 8px;
-        width: 100%;
-    }
-
-    .summary-grid {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .summary-tile {
-        flex: 1 1 140px;
-        border-radius: 10px;
-        padding: 10px 8px;
-        text-align: center;
-    }
-
-    .tile-chq {
-        background-color: #e8b795;
-    }
-
-    .tile-du {
-        background-color: #B9CBE9;
-    }
-
-    .tile-pu {
-        background-color: #C9E2B8;
-    }
-
-    .summary-tile h5 {
-        font-size: clamp(20px, 4vw, 32px);
-        font-weight: bold;
-        color: #222;
-        margin: 0 0 4px;
-    }
-
-    .summary-tile span {
-        font-size: clamp(11px, 2vw, 14px);
-        color: #222;
-        font-weight: 600;
-    }
-
-    /* ── Section headers ── */
-    .panel-label {
-        background: #e18d52;
-        color: #fff;
-        font-size: 13px;
-        font-weight: bold;
-        padding: 6px 12px;
-        border-radius: 4px 4px 0 0;
-        margin-bottom: 0;
-    }
-
-    /* ── Desktop table panel ── */
-    .desk-table-panel {
-        display: block;
-    }
-
-        .desk-table-panel .table-responsive {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
+        html {
+            zoom: 90%;
         }
 
-    /* ── Mobile card list ── */
-    .mob-card-list {
-        display: none;
-    }
-
-    .mob-rfq-card {
-        background: #fff;
-        border: 1px solid #ddd;
-        border-top: none;
-        padding: 10px 12px;
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-        .mob-rfq-card:last-child {
-            border-radius: 0 0 4px 4px;
+        /* ── Summary boxes ── */
+        .link_total_bm {
+            color: black;
+            font-weight: bold;
         }
 
-        .mob-rfq-card + .mob-rfq-card {
-            border-top: 1px solid #eee;
+        .link_within_bm {
+            color: green;
+            font-weight: bold;
         }
 
-    .mob-rfq-num {
-        font-size: 18px;
-        font-weight: 700;
-        color: #0f6e56;
-        text-decoration: none;
-        display: block;
-        margin-bottom: 3px;
-    }
-
-        .mob-rfq-num.disabled {
-            color: #999;
-            text-decoration: none;
-            cursor: default;
+        .link_out_bm {
+            color: firebrick;
+            font-weight: bold;
         }
 
-    .mob-rfq-meta {
-        font-size: 11px;
-        color: #666;
-        margin-bottom: 4px;
-    }
+            .link_total_bm:hover, .link_within_bm:hover, .link_out_bm:hover {
+                color: #0091EA !important;
+            }
 
-        .mob-rfq-meta span {
-            display: inline-block;
-            margin-right: 10px;
+        .global-search {
+            height: 34px;
         }
 
-    .mob-rfq-actions {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        align-items: center;
-    }
-
-    .mob-info-btn {
-        background: #17a2b8;
-        color: #fff;
-        border: none;
-        border-radius: 4px;
-        padding: 4px 10px;
-        font-size: 12px;
-        cursor: pointer;
-        touch-action: manipulation;
-    }
-
-    .mob-tq-btn {
-        background: #dd874d;
-        color: #fff;
-        border: none;
-        border-radius: 4px;
-        padding: 4px 10px;
-        font-size: 12px;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-block;
-    }
-
-    .mob-fq-btn {
-        background: #5870a0;
-        color: #fff;
-        border: none;
-        border-radius: 4px;
-        padding: 4px 10px;
-        font-size: 12px;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-block;
-    }
-
-    .mob-empty {
-        padding: 14px 12px;
-        color: #999;
-        font-size: 13px;
-        border: 1px solid #ddd;
-        border-top: none;
-        text-align: center;
-    }
-
-    /* ── Panel columns: stacked on mobile, 3-col on md+ ── */
-    .panel-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-top: 16px;
-    }
-
-    .panel-col {
-        flex: 1 1 280px;
-        min-width: 0;
-    }
-
-    /* ── Responsive ── */
-    @@media (max-width: 768px) {
-        .desk-table-panel {
-            display: none;
+        .btn-round {
+            border-radius: 17px;
         }
 
-        .mob-card-list {
-            display: block;
+        .box.box-solid.box-primary > .box-header {
+            text-align: center;
         }
 
-        .panel-col {
-            flex: 1 1 100%;
+        .box.box-solid.box-primary > .box-headerVCMS {
+            color: #fff;
+            background: #9fc17b;
+            background-color: #689b6d;
+        }
+
+        /* Summary card */
+        .divBox {
+            background-color: #c4e7f3;
+            border-radius: 10px;
+            padding: 10px 8px;
+            width: 100%;
+        }
+
+        .summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .summary-tile {
-            flex: 1 1 120px;
+            flex: 1 1 140px;
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
         }
-    }
 
-    @@media (min-width: 769px) {
+        .tile-chq {
+            background-color: #e8b795;
+        }
+
+        .tile-du {
+            background-color: #B9CBE9;
+        }
+
+        .tile-pu {
+            background-color: #C9E2B8;
+        }
+
+        .summary-tile h5 {
+            font-size: clamp(20px, 4vw, 32px);
+            font-weight: bold;
+            color: #222;
+            margin: 0 0 4px;
+        }
+
+        .summary-tile span {
+            font-size: clamp(11px, 2vw, 14px);
+            color: #222;
+            font-weight: 600;
+        }
+
+        /* ── Section headers ── */
+        .panel-label {
+            background: #e18d52;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 6px 12px;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: 0;
+        }
+
+        /* ── Desktop table panel ── */
         .desk-table-panel {
             display: block;
         }
 
+            .desk-table-panel .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+        /* ── Mobile card list ── */
         .mob-card-list {
-            display: none !important;
-        }
-    }
-
-    @@media (max-width: 480px) {
-        .summary-tile h5 {
-            font-size: 22px;
+            display: none;
         }
 
-        .summary-tile span {
+        .mob-rfq-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-top: none;
+            padding: 10px 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+            .mob-rfq-card:last-child {
+                border-radius: 0 0 4px 4px;
+            }
+
+            .mob-rfq-card + .mob-rfq-card {
+                border-top: 1px solid #eee;
+            }
+
+        .mob-rfq-num {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f6e56;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+            .mob-rfq-num.disabled {
+                color: #999;
+                text-decoration: none;
+                cursor: default;
+            }
+
+        .mob-rfq-meta {
             font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
         }
 
-        .divBox {
-            padding: 8px 6px;
-        }
-    }
+            .mob-rfq-meta span {
+                display: inline-block;
+                margin-right: 10px;
+            }
 
-    @@media (min-width: 1200px) {
+        .mob-rfq-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .mob-info-btn {
+            background: #17a2b8;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .mob-tq-btn {
+            background: #dd874d;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .mob-fq-btn {
+            background: #5870a0;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .mob-empty {
+            padding: 14px 12px;
+            color: #999;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            border-top: none;
+            text-align: center;
+        }
+
+        /* ── Panel columns: stacked on mobile, 3-col on md+ ── */
+        .panel-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
         .panel-col {
-            flex: 1 1 300px;
+            flex: 1 1 280px;
+            min-width: 0;
         }
-    }
 
-    button, a, input {
-        touch-action: manipulation;
-    }
+        /* ── Responsive ── */
+        @@media (max-width: 768px) {
+            .desk-table-panel {
+                display: none;
+            }
 
-    /* table base */
-    .table-condensed td, .table-condensed th {
-        padding: 5px 8px;
-    }
+            .mob-card-list {
+                display: block;
+            }
 
-      /* Modern Modal */
-   /* ===========================
-   RFQ Material Modal
-=========================== */
+            .panel-col {
+                flex: 1 1 100%;
+            }
 
-#QuotedInvits .modal-dialog {
-    width: 95%;
-    max-width: 800px;
-    margin: 25px auto;
-}
+            .summary-tile {
+                flex: 1 1 120px;
+            }
+        }
 
-#QuotedInvits .modal-content {
-    border: none;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,.12);
-}
+        @@media (min-width: 769px) {
+            .desk-table-panel {
+                display: block;
+            }
 
-    #QuotedInvits .modal-header {
-        background: #376456;
-        color: #fff;
-        padding: 12px 16px;
-    }
+            .mob-card-list {
+                display: none !important;
+            }
+        }
 
-#QuotedInvits .modal-title {
-    font-size: 20px;
-    font-weight: 600;
-}
+        @@media (max-width: 480px) {
+            .summary-tile h5 {
+                font-size: 22px;
+            }
 
-#QuotedInvits .close {
-    color: #fff;
-    opacity: 1;
-    font-size: 26px;
-    text-shadow: none;
-}
+            .summary-tile span {
+                font-size: 11px;
+            }
 
-#QuotedInvits .modal-body {
-    padding: 0;
-}
+            .divBox {
+                padding: 8px 6px;
+            }
+        }
 
-/* Desktop table */
+        @@media (min-width: 1200px) {
+            .panel-col {
+                flex: 1 1 300px;
+            }
+        }
 
-.material-table-view table {
-    margin-bottom: 0;
-}
+        button, a, input {
+            touch-action: manipulation;
+        }
 
-.material-table-view th {
-    background: #f7f8fa;
-    text-align: center;
-    font-weight: 600;
-}
+        /* table base */
+        .table-condensed td, .table-condensed th {
+            padding: 5px 8px;
+        }
 
-.material-table-view td {
-    vertical-align: middle;
-}
+        /* Modern Modal */
+        /* ===========================
+       RFQ Material Modal
+    =========================== */
 
-/* Mobile cards hidden on desktop */
+        #QuotedInvits .modal-dialog {
+            width: 95%;
+            max-width: 800px;
+            margin: 25px auto;
+        }
 
-.mob-material-list {
-    display: none;
-}
+        #QuotedInvits .modal-content {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,.12);
+        }
 
-/* ===========================
-   MOBILE
-=========================== */
+        #QuotedInvits .modal-header {
+            background: #376456;
+            color: #fff;
+            padding: 12px 16px;
+        }
 
-@@media (max-width:768px) {
+        #QuotedInvits .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
 
-    #QuotedInvits .modal-dialog {
-        width: 96%;
-        margin: 12px auto;
-    }
+        #QuotedInvits .close {
+            color: #fff;
+            opacity: 1;
+            font-size: 26px;
+            text-shadow: none;
+        }
 
-    #QuotedInvits .modal-content {
-        border-radius: 10px;
-        max-height: 65vh;
-    }
+        #QuotedInvits .modal-body {
+            padding: 0;
+        }
 
-    #QuotedInvits .modal-title {
-        font-size: 16px;
-    }
+        /* Desktop table */
 
-    /* Hide table on mobile */
-    .material-table-view {
-        display: none;
-    }
+        .material-table-view table {
+            margin-bottom: 0;
+        }
 
-    /* Show cards */
-    .mob-material-list {
-        display: block;
-        padding: 10px;
-        max-height: 50vh;
-        overflow-y: auto;
-    }
+        .material-table-view th {
+            background: #f7f8fa;
+            text-align: center;
+            font-weight: 600;
+        }
 
-    .mob-material-card {
+        .material-table-view td {
+            vertical-align: middle;
+        }
+
+        /* Mobile cards hidden on desktop */
+
+        .mob-material-list {
+            display: none;
+        }
+
+
+
+    .dashboard-section {
+        border: 1px solid #dce2e8;
+        border-radius: 6px;
+        padding: 15px;
         background: #fff;
-        border: 1px solid #e9ecef;
-        border-radius: 10px;
-        padding: 12px;
-        margin-bottom: 10px;
-        box-shadow: 0 1px 3px rgba(0,0,0,.05);
     }
 
-    .mat-name {
-        font-size: 14px;
+    .section-heading {
+        font-size: 17px;
         font-weight: 600;
-        color: #333;
-        margin-bottom: 6px;
-        line-height: 1.4;
+        color: #34495e;
+        padding-bottom: 12px;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #e8edf2;
     }
 
-    .mat-code {
-        font-size: 12px;
-        color: #777;
-        margin-bottom: 10px;
-    }
+        .section-heading i {
+            margin-right: 8px;
+            color: #5870a0;
+        }
 
-    .mat-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
 
-    .mat-qty {
-        font-size: 16px;
-        font-weight: 700;
-        color: #444;
-    }
+        /* ===========================
+       MOBILE
+    =========================== */
 
-    .unit-badge {
-        background: #84c1ad;
-        color: #fff;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-   }
+        @@media (max-width:768px) {
+
+            #QuotedInvits .modal-dialog {
+                width: 96%;
+                margin: 12px auto;
+            }
+
+            #QuotedInvits .modal-content {
+                border-radius: 10px;
+                max-height: 65vh;
+            }
+
+            #QuotedInvits .modal-title {
+                font-size: 16px;
+            }
+            /* Hide table on mobile */
+            .material-table-view {
+                display: none;
+            }
+            /* Show cards */
+            .mob-material-list {
+                display: block;
+                padding: 10px;
+                max-height: 50vh;
+                overflow-y: auto;
+            }
+
+            .mob-material-card {
+                background: #fff;
+                border: 1px solid #e9ecef;
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 10px;
+                box-shadow: 0 1px 3px rgba(0,0,0,.05);
+            }
+
+            .mat-name {
+                font-size: 14px;
+                font-weight: 600;
+                color: #333;
+                margin-bottom: 6px;
+                line-height: 1.4;
+            }
+
+            .mat-code {
+                font-size: 12px;
+                color: #777;
+                margin-bottom: 10px;
+            }
+
+            .mat-footer {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .mat-qty {
+                font-size: 16px;
+                font-weight: 700;
+                color: #444;
+            }
+
+            .unit-badge {
+                background: #84c1ad;
+                color: #fff;
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: 11px;
+                font-weight: 600;
+            }
+        }
 </style>
 
-<div class="box box-primary box-body" ng-controller="VendorSideDashboardVCMSCtrl">
+<!--<div class="box box-primary box-body" ng-controller="VendorSideDashboardVCMSCtrl">
 
     <div class="box box-primary box-solid">
         <div class="box-header with-border" style="padding-top:5px;padding-bottom:5px">
             <i class="fa fa-user"></i>
             <h3 class="box-title text-center">Vendor Dashboard</h3>
         </div>
+
+        <div class="box-body">
+            <div class="divBox">
+                <div class="summary-grid">
+                    <div class="summary-tile tile-chq"
+                         style="cursor:pointer;"
+                         ng-click="GoToPayableAmount()">
+                        <h5>{{TotalPayableAmount || 0}}</h5>
+                        <span><b>Total Payable Amount</b></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
         <div class="box-body">
             <div class="divBox">
                 <div class="summary-grid">
@@ -728,24 +765,24 @@
 
                     <h3 class="modal-title">
                         RFQ - {{InvitationNumber}}
-                    </h3>
+                    </h3>-->
                     @*<h4>Contact Person - {{InvitationSendingPerson}}</h4>
-        <h4>Contact Number - {{ContactNumber}}</h4>*@
+                        <h4>Contact Number - {{ContactNumber}}</h4>*@
 
-                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                    <h4 style="margin:10px 0;">
-                        Contact Person - {{InvitationSendingPerson}}
-                    </h4>
+                    <!--<div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                        <h4 style="margin:10px 0;">
+                            Contact Person - {{InvitationSendingPerson}}
+                        </h4>
 
-                    <h4 style="margin:10px 0;">
-                        Contact Number - {{ContactNumber}}
-                    </h4>
+                        <h4 style="margin:10px 0;">
+                            Contact Number - {{ContactNumber}}
+                        </h4>
+                    </div>
                 </div>
-                </div>
-                <div class="modal-body">
+                <div class="modal-body">-->
 
                     <!-- Desktop Table -->
-                    <div class="table-responsive material-table-view">
+                    <!--<div class="table-responsive material-table-view">
                         <table id="tableId"
                                st-table="GridDisplayCollection"
                                st-safe-src="MaterialList"
@@ -753,10 +790,10 @@
 
                             <thead>
                                 <tr>
-                                    <th  style="color:black;">Material Code</th>
+                                    <th style="color:black;">Material Code</th>
                                     <th style="color:black;">Material Name</th>
                                     <th style="color:black;">Quantity</th>
-                                    <th  style="color:black;">Unit</th>
+                                    <th style="color:black;">Unit</th>
                                 </tr>
                             </thead>
 
@@ -778,10 +815,10 @@
                             </tbody>
 
                         </table>
-                    </div>
+                    </div>-->
 
                     <!-- Mobile Cards -->
-                    <div class="mob-material-list">
+                    <!--<div class="mob-material-list">
 
                         <div class="mob-material-card"
                              ng-repeat="row in GridDisplayCollection | orderBy:'IsBack':true">
@@ -812,141 +849,616 @@
 
                         </div>
 
-               
-    </div>
 
                     </div>
+
                 </div>
             </div>
+        </div>
 
-    <div id="mydiv" data-ng-show="ParkingLoading || PostingLoading || ClearingLoading || countLoading || tableLoading">
-        <div class="overlay">
-            <div class="loder">
-                <img src="~/Content/AdminLTE/img/cube.gif" /> <span class="text-bold">Loading...</span>
+        <div id="mydiv" data-ng-show="ParkingLoading || PostingLoading || ClearingLoading || countLoading || tableLoading">
+            <div class="overlay">
+                <div class="loder">
+                    <img src="~/Content/AdminLTE/img/cube.gif" /> <span class="text-bold">Loading...</span>
+                </div>
             </div>
         </div>
-    </div>
-
-</div>
 
     </div>
 
-<script type="text/javascript">
-    app.controller('VendorSideDashboardVCMSCtrl', ['$scope', '$http', function ($scope, $http) {
+</div>-->
 
-        $scope.InvitationList = {};
-        $scope.postingResult = {};
-        $scope.clearingResult = {};
-        $scope.isSupervisor = false;
-        $scope.assignmentDivShowHide = false;
-        $scope.buttonChecked = false;
-        $scope.showAssignmentArea = false;
-        $scope.invitationTecnicalList = {};
 
-        var LoadParkingData = function () {
-            $scope.ParkingLoading = true;
-            $http.get('/VendorSelectionModule/VendorDashboard/GetUserWiseInvList')
-                .then(function (response) {
-                    $scope.InvitationList = response.data.totalList;
-                    $scope.TechInvToRespTotal = $scope.InvitationList.TechInvToRespTotal;
-                    $scope.FinanInvToRespTotal = $scope.InvitationList.FinanInvToRespTotal;
-                    $scope.RunInvTotal = $scope.InvitationList.RunInvTotal;
-                    $scope.invitationTecnicalList = $scope.InvitationList.InvitationTecnicalList;
-                    $scope.invitationFinanList = $scope.InvitationList.InvitationFinanList;
-                    $scope.invitationRunninglList = $scope.InvitationList.InvitationRunninglList;
-                    $scope.ParkingLoading = false;
-                }, function () {
-                    $scope.ParkingLoading = false;
-                });
-        };
-        LoadParkingData();
 
-        $scope.supervisorAsgnment = {};
 
-        var LoadSuperDataAsgn = function () {
-            $scope.tableLoading = true;
-            $http.get('/CBPSModule/DashboardV2/GetParkingResultAsgn')
-                .then(function (response) {
-                    $scope.supervisorAsgnment = response.data;
-                    $scope.tableLoading = false;
-                }, function () { $scope.tableLoading = false; });
-        };
 
-        $scope.pendingResult = {};
+<!-- VENDOR DASHBOARD -->
 
-        var GetPendingBillCount = function () {
-            $scope.countLoading = true;
-            $http.get('/CBPSModule/DashboardV2/GetPendingBillCount')
-                .then(function (response) {
-                    $scope.pendingResult = response.data;
-                    $scope.countLoading = false;
-                }, function () { $scope.countLoading = false; });
-        };
+<div class="box box-primary box-body" ng-controller="VendorSideDashboardVCMSCtrl">
 
-        var ShowAllocation = function () {
-            $http.get('/CBPSModule/DashboardV2/IsASuperVisor')
-                .then(function (response) {
-                    if (response.data) {
-                        $scope.isSupervisor = true;
-                        GetPendingBillCount();
-                        LoadSuperDataAsgn();
-                    }
-                }, function () { });
-        };
-        ShowAllocation();
 
-        $scope.hideAll = function (list) { return list.UDDocCategoryCode != 'All'; };
-        $scope.InvitationNumber = '';
+    <div class="box box-primary box-solid">
 
-        $scope.selectPR = function (row) {
-            $scope.InvitationNumber = row.InnvitationNumber;
-            $scope.p = 0;
-            $scope.InvWiseMaterial($scope.InvitationNumber);
-        };
+        <div class="box-header with-border">
+            <i class="fa fa-user"></i>
+            <h3 class="box-title">Vendor Dashboard</h3>
+        </div>
 
-        $scope.selectPRFinancial = function (row) {
-            $scope.InvitationNumber = row.InnvitationNumber;
-            $scope.p = 0;
-            $scope.InvWiseMaterialFinancial($scope.InvitationNumber);
-        };
+        <!-- FINANCIAL OVERVIEW -->
+        <div class="box-body">
+            <div class="dashboard-section">
 
-        $scope.InvWiseMaterialFinancial = function (detail) {
-            $http.post('/VendorSelectionModule/FinancialQuotation/InvWiseMaterial', { InvNumber: detail })
-                .success(function (response) {
-                    $scope.MaterialList = response.InvMaterialList;
+                <div class="section-heading">
+                    <i class="fa fa-money"></i>
+                    Financial Overview
+                </div>
 
-                    $scope.InvitationSendingPerson = $scope.MaterialList[0].InvitationSendPerson;
-                    $scope.ContactNumber = $scope.MaterialList[0].ContactNumber;
+                <div class="summary-grid">
+                    <div class="summary-tile tile-chq"
+                         style="cursor:pointer;"
+                         >
+                        <a ng-href="/VendorSelectionModule/ChequeDetails?VendorCode={{VendorCode}}"
+                           style="text-decoration:none; color:inherit;">
+                            <div class="summary-tile tile-chq" style="cursor:pointer;">
+                                <h5>{{(TotalPayableAmount || 0) | number:2}}</h5>
+                                <span><b>Total Payable Amount</b></span>
+                            </div>
+                        </a>
+                     
+                    </div>
+                </div>
 
-                    $scope.GridDisplayCollection = [].concat($scope.MaterialList);
-                    $scope.loading = false;
-                }).error(function () { $scope.loading = false; toastr.error('Data Loading Failed.'); });
-            $('#QuotedInvits').modal('show');
-        };
+            </div>
+        </div>
 
-        $scope.InvWiseMaterial = function (detail) {
-            $http.post('/VendorSelectionModule/TechnicalQuotation/InvWiseMaterial', { InvNumber: detail })
-                .success(function (response) {
-                    $scope.MaterialList = response.InvMaterialList;
-                    $scope.InvitationSendingPerson=$scope.MaterialList[0].InvitationSendPerson;
-                    $scope.ContactNumber = $scope.MaterialList[0].ContactNumber;
-                    $scope.GridDisplayCollection = [].concat($scope.MaterialList);
-                    $scope.loading = false;
-                }).error(function () { $scope.loading = false; toastr.error('Data Loading Failed.'); });
-            $('#QuotedInvits').modal('show');
-        };
+        <!-- QUOTATION OVERVIEW -->
+        <div class="box-body">
+            <div class="dashboard-section">
 
-        $scope.formatDatetest = function (dateString) {
-            var date = new Date(dateString);
-            var day = String(date.getDate()).padStart(2, '0');
-            var month = String(date.getMonth() + 1).padStart(2, '0');
-            var year = date.getFullYear();
-            return day + '/' + month + '/' + year;
-        };
+                <div class="section-heading">
+                    <i class="fa fa-file-text-o"></i>
+                    Quotation Overview
+                </div>
 
-        $scope.formatMaterialCode = function (materialCode) {
-            return materialCode ? materialCode.replace(/^0+/, '') : '';
-        };
+                <!-- QUOTATION SUMMARY GRID -->
+                <div class="summary-grid">
 
-    }]);
-</script>
+                    <div class="summary-tile tile-chq">
+                        <h5>{{TechInvToRespTotal === "" ? 0 : TechInvToRespTotal}}</h5>
+                        <span>Technical Proposal to Submit</span>
+                    </div>
+
+                    <div class="summary-tile tile-du">
+                        <h5>{{FinanInvToRespTotal === "" ? 0 : FinanInvToRespTotal}}</h5>
+                        <span>Financial Quotation to Submit</span>
+                    </div>
+
+                    <div class="summary-tile tile-pu">
+                        <h5>{{RunInvTotal === "" ? 0 : RunInvTotal}}</h5>
+                        <span>Quotations Submitted</span>
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <!-- ALL THREE EXISTING TABLES GO HERE -->
+                <div class="panel-row">
+                    <div class="panel-col">
+                        <div class="panel-label">Technical Proposal to Submit</div>
+
+                        <div class="desk-table-panel">
+                            <div class="table-responsive">
+                                <table st-table="displayedCollection"
+                                       st-safe-src="invitationTecnicalList"
+                                       class="table table-condensed table-bordered table-striped table-hover"
+                                       style="width:100%;">
+                                    <thead>
+                                        <tr style="background:#84c1ad;">
+                                            <th style="color:black;">RFQ No</th>
+                                            <th style="color:black;">RFQ Date</th>
+                                            <th style="color:black;">RFQ Deadline</th>
+                                            <th style="color:black;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="item in invitationTecnicalList">
+                                            <td class="text-center" style="padding:0;">
+
+                                                <a ng-if="item.TotalItem != 0"
+                                                   ng-href="/VendorSelectionModule/TechnicalQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}"
+                                                   class="text-primary"
+                                                   style="display:block;width:100%;height:100%;padding:8px;text-decoration:none;cursor:pointer;">
+                                                    {{item.InnvitationNumber}}
+                                                </a>
+
+                                                <span ng-if="item.TotalItem == 0"
+                                                      class="text-muted"
+                                                      style="display:block;width:100%;padding:8px;cursor:not-allowed;">
+                                                    {{item.InnvitationNumber}}
+                                                </span>
+
+                                            </td>
+                                            <td class="text-center">{{formatDatetest(item.InnvitationDt)}}</td>
+                                            <td class="text-center">{{formatDatetest(item.QuotationlastDt)}}</td>
+                                            <td class="text-center">
+                                                <button class="btn btn-xs btn-info" ng-click="selectPR(item)" title="Detail">
+                                                    <i class="fa fa-info"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="4" class="text-center">
+                                                <div st-pagination st-items-by-page="itemsByPage" st-displayed-pages="10"></div>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mob-card-list" id="mobTqList">
+                            <div ng-repeat="item in invitationTecnicalList" class="mob-rfq-card">
+                                <div style="flex:1;min-width:0;">
+                                    <a ng-if="item.TotalItem!=0"
+                                       class="mob-rfq-num"
+                                       ng-href="/VendorSelectionModule/TechnicalQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                        {{item.InnvitationNumber}}
+                                    </a>
+                                    <span ng-if="item.TotalItem==0" class="mob-rfq-num disabled">{{item.InnvitationNumber}}</span>
+                                    <div class="mob-rfq-meta">
+                                        <span>Date: {{formatDatetest(item.InnvitationDt)}}</span>
+                                        <span>Deadline: {{formatDatetest(item.QuotationlastDt)}}</span>
+                                    </div>
+                                    <div class="mob-rfq-actions">
+                                        <button class="mob-info-btn" ng-click="selectPR(item)">
+                                            <i class="fa fa-info"></i> Detail
+                                        </button>
+                                        <a ng-if="item.TotalItem!=0"
+                                           class="mob-tq-btn"
+                                           ng-href="/VendorSelectionModule/TechnicalQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                            Submit TQ
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mob-empty" ng-if="!invitationTecnicalList || invitationTecnicalList.length===0">
+                                No pending technical proposals
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="panel-col">
+                        <div class="panel-label" style="background:#5870a0;">Financial Quotation to Submit</div>
+
+                        <div class="desk-table-panel">
+                            <div class="table-responsive">
+                                <table st-table="displayedCollection"
+                                       st-safe-src="invitationFinanList"
+                                       class="table table-condensed table-bordered table-striped table-hover"
+                                       style="width:100%;">
+                                    <thead>
+                                        <tr style="background:#84c1ad;">
+                                            <th style="color:black;">RFQ No</th>
+                                            <th style="color:black;">RFQ Date</th>
+                                            <th style="color:black;">RFQ Deadline</th>
+                                            <th style="color:black;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="item in invitationFinanList">
+                                            <td class="text-center" style="padding:0;">
+
+                                                <a ng-if="item.TotalItem != 0"
+                                                   ng-href="/VendorSelectionModule/FinancialQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}"
+                                                   class="text-primary"
+                                                   style="display:block;width:100%;height:100%;padding:8px;text-decoration:none;cursor:pointer;">
+                                                    {{item.InnvitationNumber}}
+                                                </a>
+
+                                                <span ng-if="item.TotalItem == 0"
+                                                      class="text-muted"
+                                                      style="display:block;width:100%;padding:8px;cursor:not-allowed;">
+                                                    {{item.InnvitationNumber}}
+                                                </span>
+
+                                            </td>
+                                            <td class="text-center">{{formatDatetest(item.InnvitationDt)}}</td>
+                                            <td class="text-center">{{formatDatetest(item.QuotationlastDt)}}</td>
+                                            <td class="text-center">
+                                                <button class="btn btn-xs btn-info" ng-click="selectPRFinancial(item)" title="Detail">
+                                                    <i class="fa fa-info"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="4" class="text-center">
+                                                <div st-pagination st-items-by-page="itemsByPage" st-displayed-pages="10"></div>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mob-card-list">
+                            <div ng-repeat="item in invitationFinanList" class="mob-rfq-card">
+                                <div style="flex:1;min-width:0;">
+                                    <a ng-if="item.TotalItem!=0"
+                                       class="mob-rfq-num"
+                                       style="color:#5870a0;"
+                                       ng-href="/VendorSelectionModule/FinancialQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                        {{item.InnvitationNumber}}
+                                    </a>
+                                    <span ng-if="item.TotalItem==0" class="mob-rfq-num disabled">{{item.InnvitationNumber}}</span>
+                                    <div class="mob-rfq-meta">
+                                        <span>Date: {{formatDatetest(item.InnvitationDt)}}</span>
+                                        <span>Deadline: {{formatDatetest(item.QuotationlastDt)}}</span>
+                                    </div>
+                                    <div class="mob-rfq-actions">
+                                        <button class="mob-info-btn" ng-click="selectPRFinancial(item)">
+                                            <i class="fa fa-info"></i> Detail
+                                        </button>
+                                        <a ng-if="item.TotalItem!=0"
+                                           class="mob-fq-btn"
+                                           ng-href="/VendorSelectionModule/FinancialQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                            Submit FQ
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mob-empty" ng-if="!invitationFinanList || invitationFinanList.length===0">
+                                No pending financial quotations
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-col">
+                        <div class="panel-label" style="background:#7a7a3a;">Quotations Submitted</div>
+
+                        <div class="desk-table-panel">
+                            <div class="table-responsive">
+                                <table st-table="displayedCollection"
+                                       st-safe-src="invitationRunninglList"
+                                       class="table table-condensed table-bordered table-striped table-hover"
+                                       style="width:100%;">
+                                    <thead>
+                                        <tr style="background:#84c1ad;">
+                                            <th rowspan="2" style="color:black;vertical-align:middle;">Quotation No</th>
+                                            <th rowspan="2" style="color:black; vertical-align: middle;">Quotation Date</th>
+                                            <th rowspan="2" style="color:black; vertical-align: middle;">RFQ Deadline</th>
+                                            <th colspan="2" style="color:black; text-align: center;">Action</th>
+                                        </tr>
+                                        <tr style="background:#84c1ad;">
+                                            <th class="hide" style="color:darkblue;text-align:center;">Tech</th>
+                                            <th class="hide" style="color:darkblue;text-align:center;">Fin</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="item in displayedCollection">
+                                            <td class="text-center">{{item.QuotationNo}}</td>
+                                            <td class="text-center">{{formatDatetest(item.QuotationSetOn)}}</td>
+                                            <td class="text-center">{{formatDatetest(item.QuotationlastDt)}}</td>
+                                            <td class="text-center">
+                                                <a ng-if="item.TechQuotationItemID"
+                                                   ng-href="/VendorSelectionModule/TechnicalQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationNo={{item.QuotationNo}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}"
+                                                   class="btn btn-xs"
+                                                   style="background-color: #e18d52; color: #fff; border-color: #FCB788; ">TQ</a>
+                                            </td>
+                                            <td class="text-center">
+                                                <a ng-if="item.FinanQuotationItemID"
+                                                   ng-href="/VendorSelectionModule/FinancialQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationNo={{item.QuotationNo}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}"
+                                                   class="btn btn-xs"
+                                                   style="background-color: #5870a0; color: #fff; border-color: #B9CBE9;">FQ</a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                <div st-pagination st-items-by-page="itemsByPage" st-displayed-pages="10"></div>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="mob-card-list">
+                            <div ng-repeat="item in invitationRunninglList" class="mob-rfq-card">
+                                <div style="flex:1;min-width:0;">
+                                    <span class="mob-rfq-num" style="color:#7a7a3a;">{{item.QuotationNo}}</span>
+                                    <div class="mob-rfq-meta">
+                                        <span>Date: {{formatDatetest(item.QuotationSetOn)}}</span>
+                                        <span>Deadline: {{formatDatetest(item.QuotationlastDt)}}</span>
+                                    </div>
+                                    <div class="mob-rfq-actions">
+                                        <a ng-if="item.TechQuotationItemID"
+                                           class="mob-tq-btn"
+                                           ng-href="/VendorSelectionModule/TechnicalQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationNo={{item.QuotationNo}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                            TQ
+                                        </a>
+                                        <a ng-if="item.FinanQuotationItemID"
+                                           class="mob-fq-btn"
+                                           ng-href="/VendorSelectionModule/FinancialQuotation?InvitationNumber={{item.InnvitationNumber}}&QuotationNo={{item.QuotationNo}}&QuotationSendingDeadline={{formatDatetest(item.QuotationlastDt)}}">
+                                            FQ
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mob-empty" ng-if="!invitationRunninglList || invitationRunninglList.length===0">
+                                No submitted quotations
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- 1. YOUR EXISTING TECHNICAL TABLE -->
+                    <!-- Paste panel-col for invitationTecnicalList here -->
+                    <!-- 2. YOUR EXISTING FINANCIAL TABLE -->
+                    <!-- Paste panel-col for invitationFinanList here -->
+                    <!-- 3. YOUR EXISTING SUBMITTED TABLE -->
+                    <!-- Paste panel-col for invitationRunninglList here -->
+
+                </div>
+                <div id="QuotedInvits" class="modal fade" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+                                <button type="button"
+                                        class="close"
+                                        data-dismiss="modal"
+                                        ng-click="ResetSearchModel()"
+                                        aria-hidden="true">
+                                    &times;
+                                </button>
+
+                                <h3 class="modal-title">
+                                    RFQ - {{InvitationNumber}}
+                                </h3>
+                                @*<h4>Contact Person - {{InvitationSendingPerson}}</h4>
+                                    <h4>Contact Number - {{ContactNumber}}</h4>*@
+
+                                <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                    <h4 style="margin:10px 0;">
+                                        Contact Person - {{InvitationSendingPerson}}
+                                    </h4>
+
+                                    <h4 style="margin:10px 0;">
+                                        Contact Number - {{ContactNumber}}
+                                    </h4>
+                                </div>
+                            </div>
+                            <div class="modal-body">
+
+                                <!-- Desktop Table -->
+                                <div class="table-responsive material-table-view">
+                                    <table id="tableId"
+                                           st-table="GridDisplayCollection"
+                                           st-safe-src="MaterialList"
+                                           class="table table-bordered table-hover">
+
+                                        <thead>
+                                            <tr>
+                                                <th style="color:black;">Material Code</th>
+                                                <th style="color:black;">Material Name</th>
+                                                <th style="color:black;">Quantity</th>
+                                                <th style="color:black;">Unit</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr ng-repeat="row in GridDisplayCollection | orderBy:'IsBack':true">
+                                                <td class="text-center">
+                                                    {{formatMaterialCode(row.materialCode)}}
+                                                </td>
+                                                <td>
+                                                    {{row.materialName}}
+                                                </td>
+                                                <td class="text-right">
+                                                    {{row.MaterialQuantity | number:3}}
+                                                </td>
+                                                <td class="text-center">
+                                                    {{row.Unit}}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+
+                                    </table>
+                                </div>
+
+                                <!-- Mobile Cards -->
+                                <div class="mob-material-list">
+
+                                    <div class="mob-material-card"
+                                         ng-repeat="row in GridDisplayCollection | orderBy:'IsBack':true">
+
+                                        <div class="mat-name">
+                                            {{row.materialName}}
+                                        </div>
+
+                                        <div class="mat-code">
+                                            Material Code:
+                                            {{formatMaterialCode(row.materialCode)}}
+                                        </div>
+
+                                        <div class="mat-footer">
+
+                                            <div>
+                                                <small>Quantity</small>
+                                                <div class="mat-qty">
+                                                    {{row.MaterialQuantity | number:3}}
+                                                </div>
+                                            </div>
+
+                                            <span class="unit-badge">
+                                                {{row.Unit}}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mydiv" data-ng-show="ParkingLoading || PostingLoading || ClearingLoading || countLoading || tableLoading">
+                        <div class="overlay">
+                            <div class="loder">
+                                <img src="~/Content/AdminLTE/img/cube.gif" /> <span class="text-bold">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    </div>
+
+
+
+
+    <script type="text/javascript">
+        app.controller('VendorSideDashboardVCMSCtrl', ['$scope', '$http', function ($scope, $http) {
+
+            $scope.InvitationList = {};
+            $scope.postingResult = {};
+            $scope.clearingResult = {};
+            $scope.isSupervisor = false;
+            $scope.assignmentDivShowHide = false;
+            $scope.buttonChecked = false;
+            $scope.showAssignmentArea = false;
+            $scope.invitationTecnicalList = {};
+
+            var LoadParkingData = function () {
+                $scope.ParkingLoading = true;
+                $http.get('/VendorSelectionModule/VendorDashboard/GetUserWiseInvList')
+                    .then(function (response) {
+                        $scope.InvitationList = response.data.totalList;
+                        $scope.TotalPayableAmount = $scope.InvitationList.TotalPayableAmount;
+                        $scope.VendorCode = $scope.InvitationList.VendorCode;
+                        $scope.TechInvToRespTotal = $scope.InvitationList.TechInvToRespTotal;
+                        $scope.FinanInvToRespTotal = $scope.InvitationList.FinanInvToRespTotal;
+                        $scope.RunInvTotal = $scope.InvitationList.RunInvTotal;
+                        $scope.invitationTecnicalList = $scope.InvitationList.InvitationTecnicalList;
+                        $scope.invitationFinanList = $scope.InvitationList.InvitationFinanList;
+                        $scope.invitationRunninglList = $scope.InvitationList.InvitationRunninglList;
+                        $scope.ParkingLoading = false;
+                    }, function () {
+                        $scope.ParkingLoading = false;
+                    });
+            };
+            LoadParkingData();
+
+            $scope.supervisorAsgnment = {};
+
+            var LoadSuperDataAsgn = function () {
+                $scope.tableLoading = true;
+                $http.get('/CBPSModule/DashboardV2/GetParkingResultAsgn')
+                    .then(function (response) {
+                        $scope.supervisorAsgnment = response.data;
+                        $scope.tableLoading = false;
+                    }, function () { $scope.tableLoading = false; });
+            };
+
+            $scope.pendingResult = {};
+
+            var GetPendingBillCount = function () {
+                $scope.countLoading = true;
+                $http.get('/CBPSModule/DashboardV2/GetPendingBillCount')
+                    .then(function (response) {
+                        $scope.pendingResult = response.data;
+                        $scope.countLoading = false;
+                    }, function () { $scope.countLoading = false; });
+            };
+
+            var ShowAllocation = function () {
+                $http.get('/CBPSModule/DashboardV2/IsASuperVisor')
+                    .then(function (response) {
+                        if (response.data) {
+                            $scope.isSupervisor = true;
+                            GetPendingBillCount();
+                            LoadSuperDataAsgn();
+                        }
+                    }, function () { });
+            };
+            ShowAllocation();
+
+            $scope.hideAll = function (list) { return list.UDDocCategoryCode != 'All'; };
+            $scope.InvitationNumber = '';
+
+            $scope.selectPR = function (row) {
+                $scope.InvitationNumber = row.InnvitationNumber;
+                $scope.p = 0;
+                $scope.InvWiseMaterial($scope.InvitationNumber);
+            };
+
+            $scope.selectPRFinancial = function (row) {
+                $scope.InvitationNumber = row.InnvitationNumber;
+                $scope.p = 0;
+                $scope.InvWiseMaterialFinancial($scope.InvitationNumber);
+            };
+
+            $scope.InvWiseMaterialFinancial = function (detail) {
+                $http.post('/VendorSelectionModule/FinancialQuotation/InvWiseMaterial', { InvNumber: detail })
+                    .success(function (response) {
+                        $scope.MaterialList = response.InvMaterialList;
+
+                        $scope.InvitationSendingPerson = $scope.MaterialList[0].InvitationSendPerson;
+                        $scope.ContactNumber = $scope.MaterialList[0].ContactNumber;
+
+                        $scope.GridDisplayCollection = [].concat($scope.MaterialList);
+                        $scope.loading = false;
+                    }).error(function () { $scope.loading = false; toastr.error('Data Loading Failed.'); });
+                $('#QuotedInvits').modal('show');
+            };
+
+            $scope.InvWiseMaterial = function (detail) {
+                $http.post('/VendorSelectionModule/TechnicalQuotation/InvWiseMaterial', { InvNumber: detail })
+                    .success(function (response) {
+                        $scope.MaterialList = response.InvMaterialList;
+                        $scope.InvitationSendingPerson = $scope.MaterialList[0].InvitationSendPerson;
+                        $scope.ContactNumber = $scope.MaterialList[0].ContactNumber;
+                        $scope.GridDisplayCollection = [].concat($scope.MaterialList);
+                        $scope.loading = false;
+                    }).error(function () { $scope.loading = false; toastr.error('Data Loading Failed.'); });
+                $('#QuotedInvits').modal('show');
+            };
+
+            $scope.formatDatetest = function (dateString) {
+                var date = new Date(dateString);
+                var day = String(date.getDate()).padStart(2, '0');
+                var month = String(date.getMonth() + 1).padStart(2, '0');
+                var year = date.getFullYear();
+                return day + '/' + month + '/' + year;
+            };
+
+            $scope.formatMaterialCode = function (materialCode) {
+                return materialCode ? materialCode.replace(/^0+/, '') : '';
+            };
+
+
+
+
+
+
+
+
+
+        }]);
+    </script>

@@ -13,6 +13,8 @@ namespace SILDMS.Service.VendorDashboard
     {
         //ValidationResult GetInvDetailList(string userId, string v, out List<DashBoardInvitationTecnicalList> pd1);
         ValidationResult GetPlantWiseUnAssignedResult(string _userId, string action, out RequisitionUnassaign pd);
+        ValidationResult GetVendorPaymentDetails(string VendorCode,string _userId, out List<RequisitionUnassaign> pd);
         ValidationResult GetUserWiseInvDetailList(string invitationNumber, string userId, out InvitationDetail pd);
+        ValidationResult GetPaymentDetailsAfterDisbursement(string userId, out List<RequisitionUnassaign> pd);
     }
 }

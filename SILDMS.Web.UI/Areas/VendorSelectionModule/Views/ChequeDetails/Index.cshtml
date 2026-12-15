@@ -1,0 +1,202 @@
+﻿@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_AdminLteLayout.cshtml";
+}
+
+
+<style>
+    .text-danger {
+        color: red !important;
+        font-weight: bold;
+    }
+</style>
+
+<div class="box box-primary" ng-controller="ChequeDetailsCtrl">
+    <div class="box-header with-border">
+        <h3 class="box-title">Vendor Payment Details</h3>
+    </div>
+    <div class="row" style="margin-bottom:10px;">
+        <div class="col-md-12 text-right">
+            <button type="button"
+                    class="btn btn-success"
+                    ng-click="ExportToExcel()">
+                <i class="fa fa-file-excel-o"></i> Export to Excel
+            </button>
+        </div>
+    </div>
+    <div class="box-body table-responsive">
+        <table class="table table-condensed table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th class="text-center">Bill Tracking No</th>
+                    <th class="text-center">Currency</th>
+                    <th class="text-center">Invoice Amount</th>
+                    <th class="text-center">Net Payment</th>
+                    <th class="text-center">TDS Payment</th>
+                    <th class="text-center">VDS Payment</th>
+                    <th class="text-center">Cheque No</th>
+                    <th class="text-center">Cheque Date</th>
+                    <th class="text-center">Bank Name</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr ng-repeat="row in PaymentDetails">
+                    <td class="text-center">{{row.BillTrackingNo}}</td>
+                    <td class="text-center">{{row.InvoiceCurrency}}</td>
+                    <td class="text-right"
+                        ng-class="{'text-danger': row.InvoiceAmt != row.NetPayment+row.TDSPayment+row.VDSPayment}"
+                        ng-click="row.InvoiceAmt != row.NetPayment+row.TDSPayment+row.VDSPayment && ShowDiscrepancyAlert()"
+                        style="cursor:pointer;">
+                        {{row.InvoiceAmt | number:2}}
+                    </td>
+
+                    <td class="text-right"
+                        ng-class="{'text-danger': row.InvoiceAmt != row.NetPayment+row.TDSPayment+row.VDSPayment}"
+                        ng-click="row.InvoiceAmt != row.NetPayment+row.TDSPayment+row.VDSPayment && ShowDiscrepancyAlert()"
+                        style="cursor:pointer;">
+                        {{row.NetPayment | number:2}}
+                    </td>
+                    <td class="text-right">{{row.TDSPayment | number:2}}</td>
+                    <td class="text-right">{{row.VDSPayment | number:2}}</td>
+                    <td class="text-center">{{row.ChequeNo}}</td>
+                    <td class="text-center">{{row.ChequeDatestring}}</td>
+                    <td class="text-left">{{row.BankName}}</td>
+
+                </tr>
+
+                <tr ng-if="PaymentDetails.length === 0">
+                    <td colspan="9" class="text-center">
+                        No payment records found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script type="text/javascript">
+    app.controller('ChequeDetailsCtrl', function ($scope, $http) {
+
+        $scope.PaymentDetails = [];
+
+        $scope.LoadPaymentDetails = function () {
+            $http.post('/VendorSelectionModule/ChequeDetails/GetPaymentDetails',
+                { VendorCode: $scope.VendorCode })
+                .success(function (response) {
+                    $scope.PaymentDetails = response.totalList || [];
+                })
+                .error(function () {
+                    toastr.error('Payment details loading failed.');
+                });
+        };
+
+        $scope.ShowDiscrepancyAlert = function () {
+            alert('You may contact with PO Creator if any discrepancy is found.');
+        };
+
+        var qrStr = window.location.search.substring(1);
+
+        if (qrStr != "") {
+            var params = {};
+
+            qrStr.split('&').forEach(function (param) {
+                var keyValue = param.split('=');
+                params[keyValue[0]] = decodeURIComponent(keyValue[1] || '');
+            });
+
+            if (params.VendorCode) {
+                $scope.VendorCode = params.VendorCode;
+                $scope.LoadPaymentDetails();
+            }
+        }
+
+
+        $scope.ExportToExcel = function () {
+
+            if (!$scope.PaymentDetails || $scope.PaymentDetails.length === 0) {
+                toastr.warning('No payment records available to export.');
+                return;
+            }
+
+            var exportData = $scope.PaymentDetails.map(function (row) {
+
+                return {
+                    "Bill Tracking No": row.BillTrackingNo,
+                    "Currency": row.InvoiceCurrency,
+                    "Invoice Amount": row.InvoiceAmt,
+                    "Net Payment": row.NetPayment,
+                    "TDS Payment": row.TDSPayment,
+                    "VDS Payment": row.VDSPayment,
+                    "Cheque No": row.ChequeNo,
+                    "Cheque Date": row.ChequeDatestring,
+                    "Bank Name": row.BankName
+                };
+
+            });
+
+            var worksheet = XLSX.utils.json_to_sheet(exportData);
+
+            worksheet['!cols'] = [
+                { wch: 20 },
+                { wch: 12 },
+                { wch: 18 },
+                { wch: 18 },
+                { wch: 15 },
+                { wch: 15 },
+                { wch: 18 },
+                { wch: 15 },
+                { wch: 25 }
+            ];
+
+            // Highlight mismatched Invoice Amount and Net Payment
+            $scope.PaymentDetails.forEach(function (row, index) {
+
+                var total = Number(row.NetPayment || 0)
+                    + Number(row.TDSPayment || 0)
+                    + Number(row.VDSPayment || 0);
+
+                var invoice = Number(row.InvoiceAmt || 0);
+
+                if (Math.abs(invoice - total) > 0.001) {
+
+                    var excelRow = index + 2;
+
+                    // Invoice Amount column (C)
+                    worksheet['C' + excelRow].s = {
+                        fill: {
+                            patternType: "solid",
+                            fgColor: { rgb: "FFFF0000" }
+                        },
+                        font: {
+                            color: { rgb: "FFFFFFFF" },
+                            bold: true
+                        }
+                    };
+
+                    // Net Payment column (D)
+                    worksheet['D' + excelRow].s = {
+                        fill: {
+                            patternType: "solid",
+                            fgColor: { rgb: "FFFF0000" }
+                        },
+                        font: {
+                            color: { rgb: "FFFFFFFF" },
+                            bold: true
+                        }
+                    };
+                }
+
+            });
+
+            var workbook = XLSX.utils.book_new();
+
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Payment Details");
+
+            XLSX.writeFile(workbook, "Vendor_Payment_Details.xlsx");
+        };
+
+
+    });
+</script>

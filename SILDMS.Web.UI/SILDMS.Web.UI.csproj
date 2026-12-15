@@ -319,6 +319,7 @@
     <Compile Include="Areas\SecurityModule\Provider\SimpleRefreshTokenProvider.cs" />
     <Compile Include="Areas\SecurityModule\SecurityModuleAreaRegistration.cs" />
     <Compile Include="Areas\SecurityModule\SILLogAttribute.cs" />
+    <Compile Include="Areas\VendorSelectionModule\Controllers\ChequeDetailsController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\FinancialQuotationController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\TechnicalQuotationController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\TemporaryRegistrationController.cs" />
@@ -659,6 +660,10 @@
     <Content Include="Areas\SecurityModule\Views\Test\Index.cshtml" />
     <Content Include="Areas\VendorSelectionModule\Views\web.config" />
     <Content Include="Areas\SecurityModule\Views\ForgotPassword\Index.cshtml" />
+    <Content Include="Areas\VendorSelectionModule\Views\_ViewStart.cshtml" />
+    <Content Include="Areas\VendorSelectionModule\Views\Shared\_Layout.cshtml" />
+    <Content Include="Areas\VendorSelectionModule\Views\ChequeDetails\Index.cshtml" />
+    <Content Include="Areas\VendorSelectionModule\Views\ChequeDetails\DisbursedCheque.cshtml" />
     <None Include="MvcSiteMapSchema.xsd">
       <SubType>Designer</SubType>
     </None>
@@ -1472,7 +1477,6 @@
     <Folder Include="Areas\DocScanningModule\Views\VersioningVersionedDoc\" />
     <Folder Include="Areas\VendorSelectionModule\Data\" />
     <Folder Include="Areas\VendorSelectionModule\Views\FinancialQuotation\" />
-    <Folder Include="Areas\VendorSelectionModule\Views\Shared\" />
     <Folder Include="Areas\VendorSelectionModule\Views\TechnicalQuotation\" />
     <Folder Include="Areas\VendorSelectionModule\Views\TemporaryRegistration\" />
     <Folder Include="Areas\VendorSelectionModule\Views\VendorDashboard\" />

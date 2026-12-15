@@ -210,6 +210,24 @@
                             @*<th style="text-align:center">Type</th>*@
                             <th style="text-align:center">Action</th>
                         </tr>
+                        <tr>
+                            @*<th></th>*@
+                            <th>
+                                
+                            </th>
+
+                            <th>
+                                <input st-search="materialName" placeholder="Material Name" class="input-sm form-control" style="text-align:left;" type="search" data-ng-disabled="" />
+                            </th>
+                            <th>
+                              
+                            </th>
+
+                            <th> </th>
+
+                        </tr>
+
+
                     </thead>
                     <tbody>
                         <tr id="rowID" ng-repeat="row in GridDisplayCollection" style="height:20px; font-size:13px;" ng-class="{'selected-row': row.selected}">
@@ -217,7 +235,7 @@
                             <td class="col-lg-4 col-md-4 col-sm-4">{{row.materialName}}</td>
                             <td class="col-lg-2 col-md-2 col-sm-2" style="text-align:right">{{row.MaterialQuantity| number:3}}</td>
                             <td class="col-lg-1 col-md-1 col-sm-1" style="text-align:center">{{row.Unit}}</td>
-                          
+
 
                             <td class="col-lg-1 col-md-1 col-sm-1 text-center">
                                 <button type="button"
@@ -262,20 +280,27 @@
 
 
                             @*<td class="col-lg-1 col-md-1 col-sm-1" style="text-align:center">
-                                    <button ng-click="DetailItem(row)">
-                                        {{ row.Action === 'A' ? 'Add' : 'Edit' }}
-                                    </button>
+                    <button ng-click="DetailItem(row)">
+                        {{ row.Action === 'A' ? 'Add' : 'Edit' }}
+                    </button>
 
-                                </td>*@
+                </td>*@
 
                         </tr>
                     </tbody>
                     <tfoot>
+                        @*<tr>
+                <td colspan="9" class="text-center">
+                </td>
+            </tr>*@
+
+                   
                         <tr>
-                            <td colspan="9" class="text-center">
-                            </td>
+                            <td colspan="9" class="text-center"><div st-pagination="" st-items-by-page="10" st-displayed-pages="10"></div></td>
                         </tr>
+              
                     </tfoot>
+
                 </table>
 
 
@@ -1542,7 +1567,7 @@
 
 
                                 <td class="text-center">
-                                    <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleQuotationSelect(row.InvitationNumber,row.quotationNo,row.RFQDeadline)">Select</a>
+                                    <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleQuotationSelect(row.InvitationNumber,row.quotationNo,row.RFQDeadline,row.quotationID)">Select</a>
                                 </td>
                             </tr>
                         </tbody>
@@ -4092,7 +4117,7 @@
 
         $scope.lowestshowstatus = 0;
 
-        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline) {
+        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline,status) {
 
             $scope.RFQDeadline = RFQDeadline;
             
@@ -4115,7 +4140,17 @@
             currentDate.setHours(0, 0, 0, 0);
 
             // Set status
-            $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
+            /*  $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;*/
+
+
+            if (status === "0") {
+                // Already selected by another vendor / locked
+                $scope.lowestshowstatus = 0;
+            }
+            else if (status === "1") {
+                // Editable only if deadline has not passed
+                $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
+            }
 
             $scope.Quotation = quotationNo;
             $scope.InvitationNumber = InvitationNumber;
@@ -4323,9 +4358,23 @@
             });
 
             if (params.InvitationNumber && params.QuotationNo && params.QuotationSendingDeadline) {
-                // All 3 parameters exist → call Financial quotation select
-                $scope.toggleQuotationSelect(params.InvitationNumber, params.QuotationNo, params.QuotationSendingDeadline);
-            } else if (params.InvitationNumber && params.QuotationSendingDeadline) {
+
+                var invitationNumber = params.InvitationNumber.toString();
+
+                var status = invitationNumber.slice(-1);
+                var originalInvitationNumber = invitationNumber.slice(0, -1);
+
+                $scope.toggleQuotationSelect(
+                    originalInvitationNumber,
+                    params.QuotationNo,
+                    params.QuotationSendingDeadline,
+                    status
+                );
+            }
+
+
+
+            else if (params.InvitationNumber && params.QuotationSendingDeadline) {
                 // Only InvitationNumber → call Invitation select
                 $scope.toggleInvitationSelect(params.InvitationNumber, params.QuotationSendingDeadline);
             }

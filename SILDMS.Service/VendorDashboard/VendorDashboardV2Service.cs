@@ -45,9 +45,21 @@ namespace SILDMS.Service.VendorDashboard
             return ValidationResult.Success;
         }
 
+        public ValidationResult GetVendorPaymentDetails(string VendorCode, string _userId, out List<RequisitionUnassaign> pd)
+        {
+            pd = vendorDashboardV2DataService.GetVendorPaymentDetails(VendorCode, _userId);
+            return ValidationResult.Success;
+        }
+
         public ValidationResult GetUserWiseInvDetailList(string invitationNumber, string userId, out InvitationDetail pd)
         {
             pd = vendorDashboardV2DataService.GetUserWiseInvDetailList(invitationNumber, userId);
+            return ValidationResult.Success;
+        }
+
+        public ValidationResult GetPaymentDetailsAfterDisbursement(string userId, out List<RequisitionUnassaign> pd)
+        {
+            pd = vendorDashboardV2DataService.GetPaymentDetailsAfterDisbursement(userId);
             return ValidationResult.Success;
         }
     }
