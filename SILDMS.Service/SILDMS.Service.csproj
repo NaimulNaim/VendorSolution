@@ -90,6 +90,8 @@
     <Compile Include="AutoValueConf\IAutoValueConfService.cs" />
     <Compile Include="AutoValueSetup\AutoValueSetupService.cs" />
     <Compile Include="AutoValueSetup\IAutoValueSetupService.cs" />
+    <Compile Include="BillSubmit\BillSubmitservice.cs" />
+    <Compile Include="BillSubmit\IBillSubmitService.cs" />
     <Compile Include="DashboardV2\DashboardV2Service.cs" />
     <Compile Include="DashboardV2\IDashboardV2Service.cs" />
     <Compile Include="Dashboard\DashboardService.cs" />

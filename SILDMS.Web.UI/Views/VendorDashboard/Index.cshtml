@@ -885,12 +885,12 @@
         </div>
 
         <!-- FINANCIAL OVERVIEW -->
-        <div class="box-body">
+        @*<div class="box-body">
             <div class="dashboard-section">
 
                 <div class="section-heading">
                     <i class="fa fa-money"></i>
-                    Financial Overview
+                    Bill Overview
                 </div>
 
                 <div class="summary-grid">
@@ -904,12 +904,46 @@
                                 <span><b>Total Payable Amount</b></span>
                             </div>
                         </a>
-                     
+
                     </div>
                 </div>
 
             </div>
+        </div>*@
+
+
+        <div class="box-body">
+            <div class="dashboard-section">
+
+                <div class="section-heading">
+                    <i class="fa fa-money"></i>
+                    Bill Overview
+                </div>
+
+                <div class="summary-grid" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+
+                    <!-- Total Payable Amount -->
+                    <a class="summary-tile tile-chq"
+                       ng-href="/VendorSelectionModule/ChequeDetails?VendorCode={{VendorCode}}"
+                  style="display:block; text-decoration:none; background-color:rgb(255, 255, 109); cursor:pointer;">
+                        <h5>{{(TotalPayableAmount || 0) | number:2}}</h5>
+                        <span><b>Total Payable Amount</b></span>
+                    </a>
+
+                    <!-- Bill to be Submitted -->
+                    <a class="summary-tile tile-du"
+                       ng-href="/VendorSelectionModule/BillSubmission?VendorCode={{VendorCode}}"
+                       style="display:block; text-decoration:none; background-color:rgb(171, 255, 255); cursor:pointer;">
+                        <h5>{{BillToSubmitTotal || 0}}</h5>
+                        <span><b>Bill to be Submitted</b></span>
+                    </a>
+
+                </div>
+
+            </div>
         </div>
+
+
 
         <!-- QUOTATION OVERVIEW -->
         <div class="box-body">
@@ -1223,7 +1257,7 @@
                                     RFQ - {{InvitationNumber}}
                                 </h3>
                                 @*<h4>Contact Person - {{InvitationSendingPerson}}</h4>
-                                    <h4>Contact Number - {{ContactNumber}}</h4>*@
+                                <h4>Contact Number - {{ContactNumber}}</h4>*@
 
                                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                                     <h4 style="margin:10px 0;">

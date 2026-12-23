@@ -2848,9 +2848,13 @@
 
         $scope.openFileViewer = function (documentID, ext) {
             ext = (ext || '').replace(/^\./, '').toLowerCase();
+            //var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
+            //    + '?documentID=' + documentID
+            //    + '&Ext=' + ext;
             var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
                 + '?documentID=' + documentID
-                + '&Ext=' + ext;
+                + '&Ext=' + ext
+                + '&v=' + new Date().getTime();
 
             $scope.PreviewDoc = {
                 fileName: documentID + '.' + ext,

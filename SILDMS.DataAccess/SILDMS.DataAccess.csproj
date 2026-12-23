@@ -113,6 +113,8 @@
   <ItemGroup>
     <Compile Include="AutoValueConf\AutoValueConfDataService.cs" />
     <Compile Include="AutoValueSetup\AutoValueSetupDataService.cs" />
+    <Compile Include="BillSubmitData\BillSubmitDataService.cs" />
+    <Compile Include="BillSubmitData\IBillSubmitDataService.cs" />
     <Compile Include="DAExtensions.cs" />
     <Compile Include="DashboardDataService\DashboardDataService.cs" />
     <Compile Include="DashboardV2\DashboardV2DataService.cs" />

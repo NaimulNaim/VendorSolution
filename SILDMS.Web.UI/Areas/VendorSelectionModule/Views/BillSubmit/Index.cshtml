@@ -1,0 +1,1526 @@
+﻿
+<script src="~/Scripts/jquery-barcode.min.js"></script>
+<script src="~/Areas/CBPSModule/Scripts/JSServices/SAPBAPIService.js"></script>
+
+@{
+    Layout = "~/Views/Shared/_AdminLteLayout.cshtml";
+}
+
+<style type="text/css">
+    .box-header > .fa, .box-header > .glyphicon, .box-header > .ion, .box-header .box-title {
+        display: inline-block;
+        font-size: 14px;
+        margin: 0;
+        line-height: 0;
+        font-weight: bold;
+    }
+
+    .box-header.with-border {
+        padding-bottom: 0px !important;
+    }
+
+    .help-block {
+        color: red;
+    }
+
+    table {
+        width: 100%;
+    }
+
+    th {
+        font-size: 16px;
+        height: 50px;
+        text-align: left;
+        padding-left: 10px;
+    }
+
+    tr {
+        padding: 10px;
+        height: 25px;
+    }
+
+    td {
+        padding-left: 10px;
+    }
+
+    tfoot {
+        font-size: 8px;
+    }
+
+    .form-control {
+        height: 25px;
+    }
+
+    label {
+        margin-bottom: 2px;
+        font-weight: bold;
+        font-size: 12px;
+    }
+
+    .box-header {
+        padding: 7px 10px 0px 10px;
+    }
+
+    .content {
+        padding: 5px;
+    }
+</style>
+
+<div ng-controller="OwnerProperIdentityCtrl">
+    <form name="BillReceiveForm" novalidate ng-submit="submitform(BillReceiveForm.$valid)" autocomplete="off">
+        <div class="box-header with-border">
+            <div class="row">
+                <div class="col-lg-2">
+                    <i class="fa  fa-table"></i>
+                    <h3 class="box-title">Bill Upload</h3>
+                </div>
+                <div class="col-lg-2">
+
+                </div>
+                <div class="col-lg-4">
+                    <input id="txtBillTrackingNo" placeholder="Bill Tracking Number" type="text" class="form-control" readonly="readonly" ng-model="BillReceiveModel.BillTrackingNo" />
+                </div>
+                <div class="col-lg-4">
+                    <button type="button" id="btnRefresh" data-ng-click="toggleRefreshTable()" class="btn btn-warning btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-refresh"></i> Refresh</button>
+                    <button type="button" data-ng-click="ShowVendorSlip()" class="btn btn-info btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-search"></i> Show Information</button>
+                    <button type="button" data-ng-click="PostBillToSAP()" ng-disabled="BillReceiveForm.$invalid" class="btn btn-primary btn-flat btn-sm pull-right"><i class="fa fa-save"></i> Post</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="content">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="box box-danger">
+                        <div class="box-header">
+                            <h3 class="box-title">PO INFORMATION</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>PO No.</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="hidden" ng-model="BillReceiveModel.BillReceiveID" />
+                                        <input ng-disabled="isDisabled" id="txtPONo" type="text" name="PONo" required maxlength="10" class="form-control" autofocus ng-model="PONo" ng-keydown="FindPO($event,PONo)" placeholder="Search PO" />
+                                        <p ng-show="BillReceiveForm.PONo.$error.required && !BillReceiveForm.PONo.$pristine" class="help-block">PO No. is required.</p>
+                                        <p ng-show="BillReceiveForm.PONo.$error.maxlength" class="help-block">PO No. is too long.</p>
+                                    </div>
+                                    <div class="col-md-2 hidden" style="padding-right:0px">
+                                        <label>PO Type</label>
+                                    </div>
+                                    <div class="col-md-4 hidden">
+                                        <input id="txtPOType" type="text" class="form-control" ng-model="BillReceiveModel.POType" readonly="readonly" />
+                                    </div>
+
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>PO Date</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input id="txtPODate" type="text" class="form-control" ng-model="BillReceiveModel.PODate" readonly="readonly" placeholder="PO Date" />
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Vendor</label>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <input id="txtVendorCode" type="hidden" class="form-control" ng-model="BillReceiveModel.VendorCode" readonly="readonly" />
+                                        <input id="txtVendorName" type="text" class="form-control" ng-model="BillReceiveModel.VendorName" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:15px;padding-left:15px">
+                                        <label>Company</label>
+                                    </div>
+
+                                    <div class="col-md-10" style="padding-right:15px;padding-left:15px">
+                                        <input type="hidden" class="form-control" ng-model="BillReceiveModel.CompanyCode" readonly="readonly" />
+                                        <input id="txtCompany" type="text" class="form-control" ng-model="BillReceiveModel.CompanyName" readonly="readonly" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Invoicing Party</label>
+                                    </div>
+
+                                    <div class="col-md-8" style="padding-right:0px">
+                                        <input type="hidden" readonly="readonly" ng-model="BillReceiveModel.InvoicingPartyCode" class="form-control" />
+
+                                        <input id="txtInvoicingParty" type="text" name="InvoicingParty" required readonly="readonly" ng-model="BillReceiveModel.InvoicingPartyName" class="form-control" />
+                                        <p ng-show="BillReceiveForm.InvoicingParty.$error.required && !BillReceiveForm.InvoicingParty.$pristine" class="help-block">Invoice Party is required.</p>
+                                    </div>
+                                    <div class="col-md-2" style="padding-left:0px;padding-right:15px;">
+                                        <input type="button" class="btn btn-flat btn-default btn-sm" ng-disabled="!BillReceiveModel.isSelected" ng-click="ShowInvoicingPartyList()" style="margin-top:0px;padding:0px;height:25px;width: 76px;" value="Vendor List">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- /.box -->
+
+                </div><!-- /.col (left) -->
+                <div class="col-md-6">
+                    <div class="box box-primary">
+                        <div class="box-header">
+                            <h3 class="box-title">BILL HEADER</h3>
+                        </div>
+                        <div class="box-body">
+                            <div class="form-group">
+                                <div class="row">
+
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Invoice No.</label>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <input id="txtInvoiceNumber" ng-disabled="isDisabled" type="text" name="InvoiceNumber" required ng-maxlength="30" class="form-control" ng-model="BillReceiveModel.InvoiceNo" />
+                                        <p ng-show="BillReceiveForm.InvoiceNumber.$error.required && !BillReceiveForm.InvoiceNumber.$pristine" class="help-block">Invoice Number is required.</p>
+                                        <p ng-show="BillReceiveForm.InvoiceNumber.$error.maxlength" class="help-block">Invoice Number is too long.</p>
+                                    </div>
+
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Invoice Amount</label>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <input id="InvoiceAmount" ng-disabled="isDisabled" onblur="CheckPositive('InvoiceAmount'); FormatDigit('InvoiceAmount','13');" type="text" name="InvoiceAmount" required maxlength="16" class="form-control" ng-model="BillReceiveModel.InvoiceAmt" />
+                                        <p ng-show="BillReceiveForm.InvoiceAmount.$error.required && !BillReceiveForm.InvoiceAmount.$pristine" class="help-block">Invoice Amount is required.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Invoice Date</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input id="InvoiceDateID" ng-disabled="isDisabled" name="InvoiceDate" onblur="CheckFutureDate()" type="text" class="DatePicker form-control" placeholder="DD/MM/YYYY"
+                                               data-ng-model="BillReceiveModel.InvoiceDate" />
+                                        <p ng-show="BillReceiveForm.InvoiceDate.$error.required && !BillReceiveForm.InvoiceDate.$pristine" class="help-block">Invoice Date is required.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Musak-6.3 Challan No.</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input id="Mushak" name="Mushak" type="text" class="form-control" data-ng-model="BillReceiveModel.Mushak" required maxlength="16" />
+                                        <p ng-show="BillReceiveForm.Mushak.$error.required && !BillReceiveForm.Mushak.$pristine" class="help-block">Mushak is required.</p>
+                                    </div>
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Musak Amount</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input id="MushakAmount" name="MushakAmount" ng-disabled="isDisabled" onblur="FormatDigitWithZero('MushakAmount','13');" type="text" maxlength="16" class="form-control" ng-model="BillReceiveModel.MushakAmount" />
+                                        <p ng-show="BillReceiveForm.MushakAmount.$error.required && !BillReceiveForm.MushakAmount.$pristine" class="help-block">Mushak amount is required.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:0px">
+                                        <label>Musak Date</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input id="MushakDateID" ng-disabled="isDisabled" name="MushakDate" onblur="CheckFutureDate()" type="text" class="DatePicker form-control" placeholder="DD/MM/YYYY"
+                                               data-ng-model="BillReceiveModel.MushakDate" />
+                                        @*<p ng-show="BillReceiveForm.MushakDate.$error.required && !BillReceiveForm.MushakDate.$pristine" class="help-block">Mushak Date is required.</p>*@
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-2" style="padding-right:15px;padding-left:15px">
+                                        <label>Remarks</label>
+                                    </div>
+                                    <div class="col-md-10" style="padding-right:15px;padding-left:15px">
+                                        <input type="text" ng-disabled="isDisabled" name="Remarks" ng-maxlength="150" class="form-control" ng-model="BillReceiveModel.Remarks" />
+                                        <p ng-show="BillReceiveForm.Remarks.$error.maxlength" class="help-block">Remarks is too long.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /.col (right) -->
+            </div><!-- /.row -->
+
+            <div class="row" style="position:relative;top:-12px">
+                <div class="col-md-12">
+                    <div class="box box-info">
+                        <div class="box-header">
+                            <h3 class="box-title">SUPPORTING DOCUMENTS</h3>
+                            <input type="button" class="btn btn-flat btn-default btn-xs pull-right" value="Select All" ng-click="SelectAll()" />
+                            <input type="button" class="btn btn-flat btn-default btn-xs pull-right" value="Unselect All" ng-click="UnSelectAll()" />
+                        </div>
+                        <div class="box-body">
+                            <div id="Documents">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div ng-repeat="docProperty in docPropertyForSpecificDocType.slice(0, 3)">
+                                            <input type="checkbox" name="DocProperty" ng-model="docProperty.IsSelected" ng-change="BindDataToGrid()" /> {{docProperty.DocPropertyName}}
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div ng-repeat="docProperty in docPropertyForSpecificDocType.slice(3, 10)">
+                                            <input type="checkbox" name="DocProperty" ng-model="docProperty.IsSelected" ng-change="BindDataToGrid()" /> {{docProperty.DocPropertyName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" style="position:relative;top:-24px">
+                <div class="col-md-12">
+                    <div class="box box-success">
+                        <div class="box-header with-border">
+                            <h3 class="box-title">ATTACH DOCUMENTS</h3>
+                        </div>
+                        <div class="box-body">
+                            <p class="text-muted" ng-if="!(docPropertyForSpecificDocType | filter:{IsSelected:true}).length">
+                                Select a supporting document above to upload its file.
+                            </p>
+
+                            <!-- flex-wrap keeps the two columns aligned when heights differ -->
+                            <div class="row" style="display:flex;flex-wrap:wrap">
+                                <div class="col-xs-12 col-md-6" style="margin-bottom:15px"
+                                     ng-repeat="docProperty in docPropertyForSpecificDocType | filter:{IsSelected:true}">
+
+                                    <label>{{docProperty.DocPropertyName}}</label>
+                                    <input type="file" accept=".pdf" class="form-control"
+                                           id="docFile_{{docProperty.DocPropertyID}}" />
+
+                                    <div ng-if="docProperty.DocumentID"
+                                         style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
+                                        <strong>Existing Document:</strong>
+                                        <span>{{docProperty.DocumentID + "." + docProperty.FileExtension}}</span>
+                                        <button type="button" class="btn btn-xs btn-primary"
+                                                ng-click="openFileViewer(docProperty.DocumentID, docProperty.FileExtension)">
+                                            View &amp; Download
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-danger"
+                                                ng-click="deleteAttachedDocument(docProperty)">
+                                            <i class="fa fa-trash"></i> Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </form>
+
+    <div class="row hidden">
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <div class="form-group">
+                <label>Purchase Group</label>
+            </div>
+        </div>
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <input type="hidden" ng-model="BillReceiveModel.OwnerLevelID" />
+            <input type="hidden" ng-model="BillReceiveModel.OwnerID" />
+            <input type="hidden" ng-model="BillReceiveModel.DocCategoryID" />
+            <input type="hidden" ng-model="BillReceiveModel.DocCategoryCode" />
+            <input type="text" class="form-control" ng-model="BillReceiveModel.DocCategoryName" readonly="readonly" />
+        </div>
+    </div>
+
+    <div class="row hidden">
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <div class="form-group">
+                <label>Document Type</label>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-4">
+            <div class="form-group">
+                <input type="hidden" ng-model="BillReceiveModel.DocTypeID" />
+                <input type="text" class="form-control" ng-model="BillReceiveModel.DocTypeName" readonly="readonly" />
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row hidden">
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <div class="form-group">
+                <label>Submit Date</label>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
+            <input id="SubmitDateID" type="text" class="form-control" placeholder="DD/MM/YYYY"
+                   ng-model="BillReceiveModel.BillSubmitDate" />
+        </div>
+
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <div class="form-group">
+                <label>Bill Submitted By</label>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-4">
+            <div class="form-group">
+                <input type="text" class="form-control" ng-model="BillReceiveModel.BillSubmittedBy" />
+            </div>
+        </div>
+    </div>
+
+    <div class="row hidden">
+        <div class="col-sm-2 col-md-2 col-lg-2">
+            <div class="form-group">
+                <label>Contact Number</label>
+            </div>
+        </div>
+        <div class="col-sm-4 col-md-4 col-lg-4">
+            <div class="form-group">
+                <input type="text" class="form-control" ng-model="BillReceiveModel.BearerContactNo" />
+            </div>
+        </div>
+    </div>
+
+
+    <div id="viewerModal" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+                    <h3 class="modal-title">Image Viewer</h3>
+                </div>
+
+                <div class="modal-body">
+                    <div class="box-body">
+                        <button class="btn btn-flat btn-sm btn-default" data-ng-click="ZoomIn()"> Zoom In</button>
+                        <button class="btn btn-flat btn-sm btn-default" data-ng-click="ZoomOut()"> Zoom Out</button>
+
+                        <div id="dwtLargeViewer" class="box-body"></div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <div class="form-group">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mydiv" data-ng-show="loading">
+        <div class="overlay">
+            <div class="loder">
+                <img src="~/Content/AdminLTE/img/cube.gif" /> <span class="text-bold">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="ConfirmMultipleSave" class="modal fade">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                    <h3 class="modal-title">Are You Sure?</h3>
+                </div>
+                <div class="modal-body">
+                    <div class="box-body">
+                        <div class="form-group">
+                            <p>
+                                <h4>You Want to Upload Multiple Documents?</h4>
+                            </p>
+                        </div>
+                    </div><!-- /.box-body -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="yes" class="btn btn-danger" ng-disabled="loading" data-ng-click="SaveMultipleImage()">Yes</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="VendorSlipModal" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+                    <h3 class="modal-title"></h3>
+                </div>
+
+                <div class="modal-body">
+                    <div class="box-body">
+                        <div class="row">
+                            <input type="button" class="btn btn-primary pull-right" value="Re-print" ng-click="printData()" />
+                        </div>
+                        <br />
+
+                        <div class="row" id="masterRow" style="position:relative; padding-right: 100px;padding-left: 60px">
+                            <div class="col-lg-8 col-lg-offset-2">
+                                <div class="row">
+                                    <table id="VendorSlipTable" border="0">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="2" style="text-align:center">Bill Upload Slip</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr>
+                                                <td style="font-size:smaller">Tracking Number</td>
+                                                <td>
+                                                    <div class="btnBarcode"></div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Invoicing Party</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoicingParty}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">PO Number</td>
+                                                <td style="font-size:smaller">{{SlipModel.PONo}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Company Name</td>
+                                                <td style="font-size:smaller">{{SlipModel.OwnerName}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Vendor Invoice Number</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoiceNo}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Vendor Invoice Date</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoiceDate}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Invoice Amount</td>
+                                                <td style="font-size:smaller">
+                                                    {{SlipModel.InvoiceCurrency}}
+                                                    {{SlipModel.InvoiceAmt | number: 2 }}
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">Documents Uploaded</td>
+                                                <td style="font-size:smaller">
+                                                    <div ng-repeat="docProperty in docList">
+                                                        {{$index + 1}}. {{docProperty.DocPropertyName}}
+
+                                                    </div>
+                                                    <br />
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">Uploaded Date, Time, Uploaded By</td>
+                                                <td style="font-size:smaller">
+                                                    {{SlipModel.BillSubmitDate}},
+                                                    {{SlipModel.BillReceivedAt}},
+                                                    {{SlipModel.BillReceivedBy}}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+
+                                        <tfoot>
+                                            <tr>
+                                                <td style="font-size:x-small">System Generated Copy, No Signature Needed.</td>
+                                                <td style="font-size:x-small; text-align:right">Powered By: Square InformatiX Ltd.</td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+
+
+                                @*<div class="row" style="position:relative;padding-top:220px">
+                                    <table id="CompanySlipTable" border="0">
+                                        <thead>
+                                            <tr>
+                                                <th></th>
+                                                <th><span><label style="border:solid; font-size: large; font-weight: bold ">Box No.-{{SlipModel.BoxNumber}}</label></span></th>
+
+                                            </tr>
+                                            <tr>
+                                                <th colspan="2" style="text-align:center"><label>Bill Acknowledgement Slip (In-house Copy) - {{SlipModel.VendorType}}</label></th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr>
+                                                <td style="font-size:smaller">Tracking Number</td>
+                                                <td>
+                                                    <div class="btnBarcode"></div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Purchasing Group</td>
+                                                <td style="font-size:smaller">{{SlipModel.PurchaseGroup}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Invoicing Party</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoicingParty}}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">PO Number</td>
+                                                <td style="font-size:smaller">{{SlipModel.PONo}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Company Code & Name</td>
+                                                <td style="font-size:smaller">{{SlipModel.CompanyName}}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">Vendor Invoice Number</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoiceNo}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Vendor Invoice Date</td>
+                                                <td style="font-size:smaller">{{SlipModel.InvoiceDate}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Invoice Amount</td>
+                                                <td style="font-size:smaller">
+                                                    {{SlipModel.InvoiceCurrency}}
+                                                    {{SlipModel.InvoiceAmt | number : 2 }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="font-size:smaller">Payment Method Preference</td>
+                                                <td style="font-size:smaller">{{SlipModel.PreferedPayMode}}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">Documents Received</td>
+                                                <td style="font-size:smaller">
+                                                    <div ng-repeat="docProperty in docList">
+                                                        {{$index + 1}}. {{docProperty.DocPropertyName}}
+                                                    </div>
+                                                    <br />
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="font-size:smaller">Receive Date, Time, Place & Received By</td>
+                                                <td style="font-size:smaller">
+                                                    {{SlipModel.BillSubmitDate}},
+                                                    {{SlipModel.BillReceivedAt}},
+                                                    {{SlipModel.BillReceivedBy}}
+                                                </td>
+                                            </tr>
+
+                                        </tbody>
+
+                                        <tfoot>
+                                            <tr>
+                                                <td style="font-size:x-small">System Generated Copy, No Signature Needed</td>
+                                                <td style="font-size: x-small; text-align: right">Powered By: Square InformatiX Ltd.</td>
+                                            </tr>
+                                        </tfoot>
+
+                                    </table>
+                                </div>*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <div class="form-group">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="InvoicingPartyModal" class="modal fade">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" ng-click="ResetModel()" aria-hidden="true">x</button>
+                    <h3 class="modal-title">Invoicing Parties</h3>
+                </div>
+                <div class="modal-body table-responsive">
+
+                    <table class="table table-condensed table-bordered table-striped table-hover pnlView">
+
+                        <thead>
+                            <tr>
+                                <th class="hidden">Invoicing Party Code</th>
+                                <th data-ng-click="sort('VendorNameDisplay')">Invoicing Party Name</th>
+                                <th data-ng-click="sort('OwnerName')">Company</th>
+                                <th>Action</th>
+                            </tr>
+                            <tr>
+                                <th>
+                                    <input placeholder="Search" class="input-sm form-control" data-ng-model="vendorPagingInfo.search" data-ng-keyup="vendorWildSearch($event)" />
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="row in vendorDisplayedCollection">
+                                <td class="hidden">{{row.VendorCode}}</td>
+                                <td>{{row.VendorNameDisplay}}</td>
+                                <td>{{row.OwnerName}}</td>
+                                <td>
+                                    <a class="btn col-center btn-sm btn-flat btn-success" ng-href="#" ng-rel="" data-ng-click="toggleSelect(row)">Select</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    <ul uib-pagination total-items="vendorPagingInfo.totalItems" ng-model="vendorPagingInfo.page" items-per-page="{{vendorPagingInfo.itemsPerPage}}"
+                                        max-size="7" boundary-links="true" rotate="true" force-ellipses="true" data-ng-change="ShowInvoicingPartyList()"></ul>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <div ng-if="pagingInfo.totalItems > 0" class="text-center">
+                        <ul uib-pagination total-items="pagingInfo.totalItems" ng-model="pagingInfo.page" items-per-page="{{pagingInfo.itemsPerPage}}" max-size="7" boundary-links="true" rotate="true" force-ellipses="true" ng-change="selectPage()"></ul>
+                    </div>
+                    <div ng-if="pagingInfo.totalItems <= 0" class="text-center">
+                        NO ITEM
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-sm-12 col-md-12 col-lg-12">
+                        <div class="form-group">
+                            <button type="button" class="btn btn-default" data-dismiss="modal" ng-click="ResetModel()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.intellisense.js"></script>
+<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.initiate.js"></script>
+<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.config.js"></script>
+<script type="text/javascript" src="~/Resources/addon/dynamsoft.webtwain.addon.pdf.js"></script>
+
+
+<script type="text/javascript">
+
+    app.controller('OwnerProperIdentityCtrl', function ($scope, $http, $timeout, BAPILink) {
+        applySecurity();
+
+        $scope.isDisabled = false;
+        $scope.isHide = true;
+
+        $scope.vendorPagingInfo = {
+            page: 1,
+            itemsPerPage: 10,
+            sortBy: null,
+            reverse: false,
+            search: null,
+            totalItems: 0
+        };
+
+
+        $scope.documents = [];
+
+        $scope.ShowInvoicingPartyList = function (model) {
+            console.log($scope.BillReceiveModel);
+            $http.post('/CBPSModule/VendorSetup/GetAllVendors', {
+
+                vendorId: "",
+                ownerId: $scope.BillReceiveModel.OwnerID,
+                vendorType: "AllVendors",
+                page: $scope.vendorPagingInfo.page,
+                itemsPerPage: $scope.vendorPagingInfo.itemsPerPage,
+                sortBy: $scope.vendorPagingInfo.sortBy,
+                reverse: $scope.vendorPagingInfo.reverse,
+                search: $scope.vendorPagingInfo.search
+
+            })
+                .success(function (response) {
+                    $scope.vendorList = response.vendors;
+                    $scope.vendorDisplayedCollection = [].concat($scope.vendorList);
+                    $scope.vendorPagingInfo.totalItems = $scope.vendorList[0].TotalPages;
+                    $scope.loading = false;
+                })
+                .error(function () {
+                    $scope.loading = false;
+                });
+
+
+            $('#InvoicingPartyModal').modal('show');
+        };
+
+
+        $scope.toggleSelect = function (tableRow) {
+            $scope.BillReceiveModel.InvoicingPartyCode = tableRow.VendorCode;
+            $scope.BillReceiveModel.InvoicingPartyName = tableRow.VendorNameDisplay;
+
+            $('#InvoicingPartyModal').modal('hide');
+        };
+
+        $scope.sort = function (sortBy) {
+            if (sortBy === $scope.vendorPagingInfo.sortBy) {
+                $scope.vendorPagingInfo.reverse = !$scope.pagingInfo.reverse;
+            } else {
+                $scope.vendorPagingInfo.sortBy = sortBy;
+                $scope.vendorPagingInfo.reverse = false;
+            }
+            $scope.vendorPagingInfo.page = 1;
+            $scope.ShowInvoicingPartyList();
+        };
+
+        $scope.vendorWildSearch = function () {
+            if ($scope.vendorPagingInfo.search.length > 2 || $scope.vendorPagingInfo.search.length === 0) {
+                $scope.ShowInvoicingPartyList();
+            }
+        }
+
+        $scope.selectPage = function () {
+            $http.post('/CBPSModule/VendorSetup/GetAllVendors', {
+
+                vendorId: "",
+                ownerId: "",
+                vendorType: "AllVendors",
+                page: $scope.vendorPagingInfo.page,
+                itemsPerPage: $scope.vendorPagingInfo.itemsPerPage,
+                sortBy: $scope.vendorPagingInfo.sortBy,
+                reverse: $scope.vendorPagingInfo.reverse,
+                search: $scope.vendorPagingInfo.search
+
+            })
+                .success(function (response) {
+                    $scope.vendorList = response.vendors;
+                    $scope.vendorDisplayedCollection = [].concat($scope.vendorList);
+                    $scope.vendorPagingInfo.totalItems = $scope.vendorList[0].TotalPages;
+                    $scope.loading = false;
+                })
+                .error(function () {
+                    $scope.loading = false;
+                });
+        }
+
+        $scope.SetCurrentDate = function () {
+            var today = new Date();
+            var dd = today.getDate();
+            var mm = today.getMonth() + 1; //January is 0!
+
+            var yyyy = today.getFullYear();
+
+            var hours = today.getHours();
+            var min = today.getMinutes();
+
+            var ampm = "AM";
+
+            if (dd < 10) {
+                dd = '0' + dd;
+            }
+            if (mm < 10) {
+                mm = '0' + mm;
+            }
+            if (hours > 11) {
+                hours = hours - 12;
+                ampm = "PM";
+            }
+            if (min < 10) {
+                min = '0' + min;
+            }
+
+
+
+
+            today = dd + '/' + mm + '/' + yyyy + ',' + hours + ':' + min + " " + ampm;
+            return today;
+            //document.getElementById("SubmitDateID").value = today;
+        }
+
+
+        Dynamsoft.WebTwainEnv.RegisterEvent('OnWebTwainReady', Dynamsoft_OnReady);
+
+        var DWObject;
+        var DWObjectLargeViewer;
+        var zoomFactor = .5;
+
+        function Dynamsoft_OnReady() {
+            DWObject = Dynamsoft.WebTwainEnv.GetWebTwain('dwtHorizontalThumbnil');
+
+            DWObjectLargeViewer = Dynamsoft.WebTwainEnv.GetWebTwain('dwtLargeViewer');
+
+            DWObjectLargeViewer.SetViewMode(-1, -1);
+            DWObjectLargeViewer.MaxImagesInBuffer = 1;
+
+            DWObject.SetViewMode(4, -1);
+            // DWObject.PDFCompressionType = EnumDWT_PDFCompressionType.PDF_JPEG;
+            DWObject.JPEGQuality = 20;
+            DWObject.FitWindowType = 0;
+            DWObject.SelectionImageBorderColor = 0x691254;
+            DWObject.ShowPageNumber = true;
+            DWObject.IfAppendImage = true;
+            DWObject.RegisterEvent('OnMouseDoubleClick', $scope.updateLargeViewer);
+            DWObject.RegisterEvent('OnImageAreaSelected', function (sImageIndex, left, top, right, bottom) {
+                DWObject.Erase(sImageIndex, left, top, right, bottom);
+            });
+            DWObject.Addon.PDF.Download("../Resources/addon/Pdf.zip",  // specify the url of the add-on resource
+                function () { console.log('Successfully Downloaded PDF add-on'); }, // successful callback
+                function (errorCode, errorString) { alert(errorString); }  // failure callback and show error message
+            );
+        };
+
+        $scope.AcquireImage = function () {
+            if (DWObject) {
+                DWObject.IfShowUI = false;
+                DWObject.IfAutomaticDeskew = true;
+                //DWObject.IfAutoDiscardBlankpages = false;
+                DWObject.IfAutoDiscardBlankpages = false;
+                DWObject.AcquireImage();
+            }
+
+            DWObject.SelectSourceByIndex(document.getElementById("source").selectedIndex); //Use method SelectSourceByIndex to avoid the 'Select Source' dialog
+            DWObject.OpenSource();
+            DWObject.IfDisableSourceAfterAcquire = true;	// Scanner source will be disabled/closed automatically after the scan.
+            DWObject.AcquireImage(OnAcquireImageSuccess, OnAcquireImageFailure);
+        };
+
+        $scope.ZoomIn = function () {
+            DWObjectLargeViewer.Zoom = zoomFactor * 1.2;
+            zoomFactor = zoomFactor * 1.2;
+        };
+        $scope.ZoomOut = function () {
+            DWObjectLargeViewer.Zoom = zoomFactor / 1.2;
+            zoomFactor = zoomFactor / 1.2;
+        };
+
+        $scope.printData = function () {
+            var VendorSlip = document.getElementById("masterRow");
+            newWin = window.open("");
+            newWin.document.write(VendorSlip.outerHTML);
+            $timeout(newWin.print(), 0);
+            newWin.close();
+        };
+
+        $scope.IsPosted = 'No';
+
+        $scope.setCookie = function (cname, cvalue, exdays) {
+            var d = new Date();
+            d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
+            var expires = "expires=" + d.toUTCString();
+            document.cookie = cname + "=" + cvalue + "; " + expires;
+        };
+
+        $scope.getCookie = function (cname) {
+            var name = cname + "=";
+            var ca = document.cookie.split(';');
+            for (var i = 0; i < ca.length; i++) {
+                var c = ca[i];
+                while (c.charAt(0) == ' ') {
+                    c = c.substring(1);
+                }
+                if (c.indexOf(name) == 0) {
+                    return c.substring(name.length, c.length);
+                }
+            }
+            return "";
+        };
+
+        $scope.ShowVendorSlip = function () {
+            $scope.FindScannedDocumentInfoForBill($scope.getCookie("ReceiveID"));
+            $http.post('/CBPSModule/BillReceive/GetLastBillInfo',
+                {
+                    BillReceiveID: $scope.getCookie("ReceiveID")
+                })
+                .success(function (response) {
+                    if (response.ResponseCode === 'S201') {
+                        $scope.SlipModel.BillTrackingNo = response.list.BillTrackingNo;
+                        $scope.SlipModel.PONo = response.list.PONo;
+                        $scope.SlipModel.VendorType = response.list.VendorType;
+                        $scope.SlipModel.InvoicingParty = response.list.InvoicingParty;
+                        $scope.SlipModel.InvoiceNo = response.list.InvoiceNo;
+                        $scope.SlipModel.InvoiceAmt = response.list.InvoiceAmt;
+                        $scope.SlipModel.InvoiceCurrency = response.list.InvoiceCurrency;
+                        $scope.SlipModel.PreferedPayMode = response.list.PreferedPayMode;
+                        $scope.SlipModel.BillSubmitDate = response.list.BillSubmitDate;
+                        $scope.SlipModel.InvoiceDate = response.list.InvoiceDate;
+                        $scope.SlipModel.CompanyName = response.list.CompanyName;
+                        $scope.SlipModel.OwnerName = response.list.OwnerName;
+                        $scope.SlipModel.BillReceivedBy = response.list.BillReceivedBy;
+                        $scope.SlipModel.BillReceivedAt = response.list.BillReceivedAt;
+                        $scope.SlipModel.PurchaseGroup = response.list.PurchaseGroup;
+                        $scope.SlipModel.BoxNumber = response.list.BoxNumber;
+
+                        $(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
+
+                    }
+                    else {
+                        toastr.error(response.Message);
+                    }
+                })
+                .error(function () {
+                    $scope.loading = false;
+                    toastr.success("Error In Bill Tracking Generation");
+                });
+            $('#VendorSlipModal').modal('show');
+        }
+
+        $scope.PostBillToSAP = function () {
+
+            var required = [
+                ["#txtPONo", "PO No required"],
+                ["#txtPOType", "PO Type required"],
+                ["#txtPODate", "PO Date required"],
+                ["#txtVendorName", "Vendor Name required"],
+                ["#txtCompany", "Company required"],
+                ["#txtInvoiceNumber", "Invoice Number required"],
+                ["#InvoiceDateID", "Invoice Date required"],
+    /*            ["#ddInvoiceCurrency", "Please select Invoice Currency"],*/
+                ["#Mushak", "Mushak Number required"],
+                ["#MushakAmount", "Musak Amount required"],
+                ["#txtInvoicingParty", "Invoice party required"]
+            ];
+            for (var i = 0; i < required.length; i++) {
+                if (!$(required[i][0]).val()) {
+                    toastr.error(required[i][1]);
+                    return;
+                }
+            }
+            if (!IsPositiveNumber($("#InvoiceAmount").val())) {
+                toastr.error("Invoice amount should be greater than zero");
+                return;
+            }
+
+            // Documents. Files are collected in the same order as selectedPropID.
+            var selectedPropID = [];
+            var files = [];
+            var missingRequired = false;
+            var missingFile = false;
+            var notPdf = false;
+
+            angular.forEach($scope.docPropertyForSpecificDocType, function (item) {
+                if (item.IsSelected) {
+                    selectedPropID.push(item.DocPropertyID);
+
+                    var input = document.getElementById('docFile_' + item.DocPropertyID);
+                    var file = input && input.files && input.files[0];
+
+                    if (!file) {
+                        missingFile = true;
+                    } else if (!/\.pdf$/i.test(file.name)) {
+                        notPdf = true;
+                    } else {
+                        files.push(file);
+                    }
+                } else if (item.DocClassification === "Required") {
+                    missingRequired = true;
+                }
+            });
+
+
+            if (selectedPropID.length === 0) { toastr.error("Please select documents"); return; }
+            if (missingRequired) { toastr.error("Please select all required documents."); return; }
+            if (missingFile) { toastr.error("Please choose a file for every selected document."); return; }
+            if (notPdf) { toastr.error("Only PDF files are allowed."); return; }
+
+            // Work on a copy, so the dates on screen never need to be restored
+            var model = angular.copy($scope.BillReceiveModel);
+            model.InvoiceCurrency = model.InvoiceCurrencyDropdown.MasterDataValue;
+            model.PreferedPayMode = model.PreferedPayModeDropdown.MasterDataValue;
+
+            function toIso(text) {                 // dd/MM/yyyy -> yyyy-MM-dd
+                var p = text.split("/");
+                return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : null;
+            }
+
+            model.InvoiceDate = toIso($("#InvoiceDateID").val());
+            if (!model.InvoiceDate) { toastr.error("Invoice Date format is invalid"); return; }
+
+            if ($("#MushakDateID").val()) {
+                model.MushakDate = toIso($("#MushakDateID").val());
+                if (!model.MushakDate) { toastr.error("Mushak Date format is invalid"); return; }
+            }
+
+            $scope.loading = true;
+
+            function fail(message, trackingNo) {
+                if (trackingNo) { DeleteBill(trackingNo); }
+                $scope.loading = false;
+                $scope.BillReceiveModel.BillTrackingNo = "";
+                $scope.SlipModel.BillTrackingNo = "";
+                toastr.error(message);
+            }
+
+            // Step 1: save the bill information
+            $http.post('/VendorSelectionModule/BillSubmit/AddDocumentInfo', {
+                _modelDocumentsInfo: model,
+                _SelectedPropID: selectedPropID.join(),
+                _docMetaValues: $scope.docPropIdentityGridData
+            }).success(function (response) {
+
+                if (response.ResponseCode !== "S201") {
+                    var keepBill = ["E432", "E433", "E434", "E435", "E405"];
+                    var trackingNo = null;
+                    if (keepBill.indexOf(response.ResponseCode) === -1 && response.DistinctID && response.DistinctID.length) {
+                        trackingNo = response.DistinctID[0].BillTrackingNo;
+                    }
+                    fail(response.ResponseCode === "E405" ? "This bill has already been received." : response.Message, trackingNo);
+                    return;
+                }
+
+                // Step 2: upload the files (DistinctID is in the same order as files)
+                var server = response.DistinctID[0];
+                var formData = new FormData();
+                formData.append("serverIP", server.ServerIP || "");
+                formData.append("serverPort", server.ServerPort || "21");
+                formData.append("userName", server.FtpUserName);
+                formData.append("password", server.FtpPassword);
+
+                angular.forEach(files, function (file, i) {
+                    formData.append("folders", response.DistinctID[i].FileServerUrl);
+                    formData.append("documentIds", response.DistinctID[i].DocumentID);
+                    formData.append("files", file);
+                });
+
+                $http.post('/VendorSelectionModule/BillSubmit/Upload', formData, {
+                    transformRequest: angular.identity,
+                    headers: { "Content-Type": undefined }
+                }).success(function (upload) {
+                    if (!upload.Success) {
+                        fail(upload.Message, server.BillTrackingNo);
+                        return;
+                    }
+                    sendToSap(response);
+                }).error(function () {
+                    fail("File upload failed.", server.BillTrackingNo);
+                });
+
+            }).error(function () {
+                fail("Error while saving the bill");
+            });
+
+            // Step 3: same SAP transfer as before
+            function sendToSap(response) {
+                var first = response.DistinctID[0];
+                var header = response.HeaderInfo;
+
+                $scope.docList = response.DistinctID;
+                $scope.BillReceiveModel.BillReceiveID = response.DistinctID[0].BillReceiveID;
+                $scope.BillReceiveModel.BillTrackingNo = response.DistinctID[0].BillTrackingNo;
+                $scope.BillReceiveModel.BoothName = response.DistinctID[0].BoothName;
+                $scope.BillReceiveModel.ReceivedBy = response.DistinctID[0].ReceivedBy;
+                $scope.NumberOfMissingDocuments = response.DistinctID[0].NumberOfMissingDocuments;
+
+                $scope.SlipModel.BillTrackingNo = response.HeaderInfo.BillTrackingNo;
+                $scope.SlipModel.BillReceiveID = response.HeaderInfo.BillReceiveID;
+                $scope.SlipModel.PONo = response.HeaderInfo.PONo;
+                $scope.SlipModel.VendorType = response.HeaderInfo.VendorType;
+                $scope.SlipModel.InvoicingParty = response.HeaderInfo.InvoicingParty;
+                $scope.SlipModel.InvoiceNo = response.HeaderInfo.InvoiceNo;
+                $scope.SlipModel.InvoiceAmt = response.HeaderInfo.InvoiceAmt;
+                $scope.SlipModel.InvoiceCurrency = response.HeaderInfo.InvoiceCurrency;
+                $scope.SlipModel.PreferedPayMode = response.HeaderInfo.PreferedPayMode;
+                $scope.SlipModel.BillSubmitDate = $scope.SetCurrentDate();
+                $scope.SlipModel.InvoiceDate = response.HeaderInfo.InvoiceDate;
+                $scope.SlipModel.CompanyName = response.HeaderInfo.CompanyName;
+                $scope.SlipModel.OwnerName = response.HeaderInfo.OwnerName;
+                $scope.SlipModel.BillReceivedBy = response.HeaderInfo.BillReceivedBy;
+                $scope.SlipModel.BillReceivedAt = response.HeaderInfo.BillReceivedAt;
+                $scope.SlipModel.PurchaseGroup = response.HeaderInfo.PurchaseGroup;
+                $scope.SlipModel.BoxNumber = response.HeaderInfo.BoxNumber;
+
+                //angular.forEach(["BillTrackingNo", "BillReceiveID", "PONo", "VendorType", "InvoicingParty",
+                //    "InvoiceNo", "InvoiceAmt", "InvoiceCurrency", "PreferedPayMode", "InvoiceDate",
+                //    "CompanyName", "OwnerName", "BillReceivedBy", "BillReceivedAt", "PurchaseGroup", "BoxNumber"],
+                //    function (key) { $scope.SlipModel[key] = header[key]; });
+                //$scope.SlipModel.BillSubmitDate = $scope.SetCurrentDate();
+
+                $(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
+
+                document.cookie = "ReceiveID=" + $scope.SlipModel.BillReceiveID;
+                toastr.success("Tracking Number '" + $scope.SlipModel.BillTrackingNo + "' Successfully Transfered to SAP System");
+                $scope.IsPosted = 'Yes';
+                $timeout(function () {
+                    $scope.printData();   // runs after the slip has been filled
+                    location.reload();    // reload only after printing
+                }, 500);
+
+                //$.ajax({
+                //    type: 'GET',
+                //    url: BAPILink.bapiLink() + "api/apiBillRcvPkRcv?trackNo=" + first.BillTrackingNo + "&&tokenNO=~Ice321&&trMode=I"
+                //}).done(function (data) {
+                //    if (data === "1") {
+                //        document.cookie = "ReceiveID=" + $scope.SlipModel.BillReceiveID;
+                //        toastr.success("Tracking Number '" + $scope.SlipModel.BillTrackingNo + "' Successfully Transfered to SAP System");
+                //        $scope.IsPosted = 'Yes';
+                //        location.reload();
+                //        $scope.printData();
+                //    } else {
+                //        fail("Error while data transferring to SAP", first.BillTrackingNo);
+                //        $scope.$apply();
+                //    }
+                //}).fail(function () {
+                //    fail("Error while communicating to SAP", first.BillTrackingNo);
+                //    $scope.$apply();
+                //});
+            }
+        };
+
+        $scope.BillReceiveModel = {
+            BillReceiveID: "",
+            PONo: "",
+            POType: "",
+            PODate: "",
+            VendorCode: "",
+            VendorName: "",
+            InvoicingPartyCode: "",
+            InvoicingPartyName: "",
+            CompanyCode: "",
+            CompanyName: "",
+            BillTrackingNo: "",
+            InvoicingParty: "",
+            InvoiceNo: "",
+            InvoiceDate: "",
+            InvoiceAmt: "",
+            InvoiceCurrency: "",
+            PreferedPayMode: "",
+            InvoiceCurrencyDropdown: { MasterDataID: "", MasterDataValue: "" },
+            PreferedPayModeDropdown: { MasterDataID: "", MasterDataValue: "" },
+            BillSubmittedBy: "",
+            BillSubmitDate: "",
+            BearerContactNo: "",
+            Remarks: "",
+            BoothName: "",
+            ReceivedBy: "",
+            OwnerLevelID: "",
+            LevelName: "",
+            OwnerID: "",
+            OwnerName: "",
+            DocCategoryID: "",
+            DocCategoryCode: "",
+            DocCategoryName: "",
+            DocTypeID: "",
+            DocTypeName: "",
+            DocPropertyID: "",
+            DocPropertyName: "",
+            Mushak: "",
+            MushakAmount: "",
+            MushakDate: ""
+        };
+
+        $scope.SlipModel = {
+            BillReceiveID: "",
+            PONo: "",
+            InvoicingParty: "",
+            CompanyName: "",
+            OwnerName: "",
+            BillTrackingNo: "",
+            InvoiceNo: "",
+            InvoiceDate: "",
+            InvoiceAmt: "",
+            InvoiceCurrency: "",
+            PreferedPayMode: "",
+            BillSubmittedBy: "",
+            BillSubmitDate: "",
+            BillReceivedAt: "",
+            ReceivedBy: ""
+        };
+
+        $scope.NumberOfMissingDocuments = "";
+
+        $('.DatePicker').datepicker({
+            format: "dd/mm/yyyy",
+            autoclose: true
+        });
+
+        $('#InvoiceDateID').datepicker()
+            .on('changeDate', function (ev) {
+                var EnteredDate = $('#InvoiceDateID').val(); // For JQuery
+                var date = EnteredDate.substring(0, 2);
+                var month = EnteredDate.substring(3, 5);
+                var year = EnteredDate.substring(6, 10);
+                var myDate = new Date(year, month - 1, date);
+                var today = new Date();
+                if (myDate > today) {
+                    $('#InvoiceDateID').val('');
+                    toastr.error("Invoice Date should not grater than system date.");
+                }
+                $('.datepicker').hide();
+            });
+
+        $('#MushakDateID').datepicker()
+            .on('changeDate', function (ev) {
+                var EnteredDate = $('#MushakDateID').val(); // For JQuery
+                var date = EnteredDate.substring(0, 2);
+                var month = EnteredDate.substring(3, 5);
+                var year = EnteredDate.substring(6, 10);
+                var myDate = new Date(year, month - 1, date);
+                var today = new Date();
+                if (myDate > today) {
+                    $('#MushakDateID').val('');
+                    toastr.error("Mushak Date should not grater than system date.");
+                }
+                $('.datepicker').hide();
+            });
+
+        $http.get('/Common/SearchMasterData?masterDataTye=Currency')
+            .success(function (response) {
+                $scope.Currencies = response.list;
+                $scope.BillReceiveModel.InvoiceCurrencyDropdown = {
+                    MasterDataID: response.defaultValue.MasterDataID,
+                    MasterDataValue: response.defaultValue.MasterDataValue
+                };
+            })
+            .error(function () {
+            });
+
+        $http.get('/Common/SearchMasterData?masterDataTye=PaymentPreference')
+            .success(function (response) {
+                $scope.PaymentPreferences = response.list;
+                $scope.BillReceiveModel.PreferedPayModeDropdown = {
+                    MasterDataID: response.defaultValue.MasterDataID,
+                    MasterDataValue: response.defaultValue.MasterDataValue
+                };
+            })
+            .error(function () {
+            });
+
+        $scope.FindPO = function (e, PONo) {
+            if ($("#PONo").val() === "") {
+                return;
+            }
+            if (e.which === 13) {
+                e.preventDefault();
+                $scope.loading = true;
+                $(':focus').blur()
+                $scope.loading = true;
+
+                $scope.BillReceiveModel.PONo = PONo;
+                $('#InvoiceAmount').val('');
+
+                //$.ajax({
+                //    type: 'GET',
+                //    url: BAPILink.bapiLink() + "api/apiBillReceive?tokenNo=~Ice321&&poNo=" + $scope.BillReceiveModel.PONo,
+                //}).done(function (data) {
+
+                //    if (data === "69") {
+                //        $scope.$apply(function () {
+                //            $scope.loading = false;
+                //        });
+                //        toastr.error("You are not authorize to perform that action");
+                //        return;
+                //    }
+                //    if (data === "PO404") {
+                //        $scope.$apply(function () {
+                //            $scope.loading = false;
+                //        });
+                //        toastr.error("The Purchase Order is Invalid");
+                //        return;
+                //    }
+                //    if (data === "PO405") {
+                //        $scope.$apply(function () {
+                //            $scope.loading = false;
+                //        });
+                //        toastr.error("All Items are blocked or deleted / No valid item exists in the PO");
+                //        return;
+                //    }
+                //    if (data === "PO406") {
+                //        $scope.$apply(function () {
+                //            $scope.loading = false;
+                //        });
+                //        toastr.error("The Purchase Order is not released");
+                //        return;
+                //    }
+                //    if (data === "PO505") {
+                //        $scope.$apply(function () {
+                //            $scope.loading = false;
+                //        });
+                //        toastr.error("PO save failed");
+                //        return;
+                //    }
+
+                  /*  if (data === "PO200") {*/
+                $http.post('/VendorSelectionModule/BillSubmit/GetPOInfo', { poNumber: $scope.BillReceiveModel.PONo })
+                            .success(function (response) {
+
+                                if (response.respStatus == null) {
+                                    $scope.loading = false;
+                                    $scope.BillReceiveModel.PONo = response.poHeaders.PONo;
+                                    $scope.BillReceiveModel.POType = response.poHeaders.POType;
+
+                                    $scope.BillReceiveModel.PODate = response.poHeaders.PODate;
+                                    $scope.BillReceiveModel.VendorCode = response.poHeaders.VendorCode;
+                                    $scope.BillReceiveModel.VendorName = response.poHeaders.VendorName;
+
+                                    if (!response.poHeaders.isSelected) {
+                                        $scope.BillReceiveModel.InvoicingPartyCode = response.poHeaders.VendorCode;
+                                        $scope.BillReceiveModel.InvoicingPartyName = response.poHeaders.VendorName;
+                                    }
+                                    else {
+                                        $scope.BillReceiveModel.InvoicingPartyCode = "";
+                                        $scope.BillReceiveModel.InvoicingPartyName = "";
+                                    }
+
+                                    $scope.BillReceiveModel.isSelected = response.poHeaders.isSelected;
+                                    $scope.BillReceiveModel.CompanyCode = response.poHeaders.CompanyCode;
+                                    $scope.BillReceiveModel.CompanyName = response.poHeaders.CompanyName;
+
+                                    $scope.BillReceiveModel.DocCategoryCode = response.poHeaders.DocCategoryCode;
+                                    $scope.BillReceiveModel.DocCategoryID = response.poHeaders.DocCategoryID;
+                                    $scope.BillReceiveModel.DocCategoryName = response.poHeaders.DocCategoryName;
+
+                                    $scope.BillReceiveModel.DocTypeID = response.poHeaders.DocTypeID;
+                                    $scope.BillReceiveModel.DocTypeName = response.poHeaders.DocTypeName;
+
+                                    $scope.BillReceiveModel.OwnerLevelID = response.poHeaders.OwnerLevelID;
+                                    $scope.BillReceiveModel.LevelName = response.poHeaders.LevelName;
+
+                                    $scope.BillReceiveModel.OwnerID = response.poHeaders.OwnerID;
+                                    $scope.BillReceiveModel.OwnerName = response.poHeaders.OwnerName;
+                                    $scope.docPropertyForSpecificDocType = response.poHeaders.DocProperties;
+                                }
+                                else {
+                                    $scope.loading = false;
+                                    toastr.error(response.respStatus.Message);
+                                }
+
+                            }).error(function (response) {
+                                $scope.loading = false;
+                                toastr.error(response.respStatus.Message);
+                            });
+
+                /*    }*/
+
+                //}).error(function (jqXHR, textStatus, errorThrown) {
+                //    $scope.$apply(function () {
+                //        $scope.loading = false;
+                //    });
+                //    toastr.error("Communication failed with SAP");
+                //});
+
+
+            }
+
+        };
+
+        $scope.FindScannedDocumentInfoForBill = function (BillReceiveID) {
+            $http.post('/CBPSModule/BillReceive/FindScannedDocumentInfoForBill',
+                { billReceiveID: BillReceiveID })
+                .success(function (response) {
+                    $scope.docList = response;
+                    $scope.loading = false;
+                }).error(function () {
+                    $scope.loading = false;
+                });
+        };
+
+        $scope.SelectAll = function () {
+
+            angular.forEach($scope.docPropertyForSpecificDocType, function (item) {
+                item.IsSelected = true;
+            });
+
+            $scope.BindDataToGrid();
+        };
+
+        $scope.UnSelectAll = function () {
+            angular.forEach($scope.docPropertyForSpecificDocType, function (item) {
+                item.IsSelected = false;
+            });
+            $scope.BindDataToGrid();
+        };
+
+        $scope.itemsByPage = 10;
+
+        $scope.BindDataToGrid = function () {
+            var selectedPropID = new Array();
+            angular.forEach($scope.docPropertyForSpecificDocType, function (item) {
+                if (item.IsSelected) {
+                    selectedPropID.push(item.DocPropertyID);
+                };
+            });
+
+            $http.post('/VendorSelectionModule/BillSubmit/GetIdentificationAttributesForDocProperties',
+                {
+                    _SelectedPropID: selectedPropID.join()
+
+                })
+                .success(function (response) {
+                    $scope.docPropIdentityGridData = response;
+                    $scope.loading = false;
+                }).error(function () {
+                    $scope.loading = false;
+                });
+
+        };
+
+        $scope.toggleRefreshTable = function () {
+            location.reload();
+        };
+
+        $scope.ShowMultipleConfirmModal = function () {
+            $('#ConfirmMultipleSave').modal('show');
+        };
+
+        var DeleteBill = function (_trackingNo) {
+            $http.post('/CBPSModule/BillReceive/DeleteBillTrackingNo',
+                {
+                    trackNo: _trackingNo
+                })
+                .success(function (response) {
+
+                })
+                .error(function () {
+                    $scope.loading = false;
+                });
+        };
+
+    });
+
+    app.directive('editInPlace', function () {
+        return {
+            restrict: 'E',
+            scope: { value: '=' },
+            template: '<input ng-model="value"></input>',
+            link: function ($scope, element, attrs) {
+                // Let's get a reference to the input element, as we'll want to reference it.
+                var inputElement = angular.element(element.children()[1]);
+
+                // This directive should have a set class so we can style it.
+                element.addClass('edit-in-place');
+
+                // Initially, we're not editing.
+                $scope.editing = false;
+
+                // ng-click handler to activate edit-in-place
+                $scope.edit = function () {
+                    $scope.editing = true;
+
+                    // We control display through a class on the directive itself. See the CSS.
+                    element.addClass('active');
+
+                    // And we must focus the element.
+                    // `angular.element()` provides a chainable array, like jQuery so to access a native DOM function,
+                    // we have to reference the first element in the array.
+                    inputElement[0].focus();
+                };
+
+                // When we leave the input, we're done editing.
+                inputElement.prop('onblur', function () {
+                    $scope.editing = false;
+                    element.removeClass('active');
+                });
+            }
+        };
+    });
+
+</script>

@@ -2,6 +2,7 @@
 using SILDMS.DataAccess;
 using SILDMS.DataAccess.AutoValueConf;
 using SILDMS.DataAccess.AutoValueSetup;
+using SILDMS.DataAccess.BillSubmitData;
 using SILDMS.DataAccess.DashboardDataService;
 using SILDMS.DataAccess.DashboardV2;
 using SILDMS.DataAccess.DataLevelPermission;
@@ -76,6 +77,7 @@ using SILDMS.DataAccessInterface.VersioningVersionedDoc;
 using SILDMS.Service;
 using SILDMS.Service.AutoValueConf;
 using SILDMS.Service.AutoValueSetup;
+using SILDMS.Service.BillSubmit;
 using SILDMS.Service.Dashboard;
 using SILDMS.Service.DashboardV2;
 using SILDMS.Service.DataLevelPermission;
@@ -238,6 +240,9 @@ namespace SILDMS.InfraStructure
 
             kernel.Bind<IVendorDashboardV2Service>().To<VendorDashboardV2Service>();
             kernel.Bind<IVendorDashboardV2DataService>().To<VendorDashboardV2DataService>();
+
+            kernel.Bind<IBillSubmitService>().To<BillSubmitservice>();
+            kernel.Bind<IBillSubmitDataService>().To<BillSubmitDataService>();
 
 
         }
