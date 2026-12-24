@@ -3,448 +3,1253 @@
     Layout = "~/Views/Shared/_AdminLteLayout.cshtml";
 }
 
-
-
-
-
-
-
 <style type="text/css">
-    label {
-        margin-bottom: 2px;
-        font-weight: bold;
-        font-size: 12px;
+    .tq-app {
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #1e293b;
+        background: #f3f6fb;
+        margin: 0 -15px 0;
+        padding: 0 0 20px;
+        max-width: none;
     }
 
-    .form-control {
-        height: 25px;
-        font-size: smaller;
-        padding: 3px 6px 3px;
+        .tq-app * {
+            box-sizing: border-box;
+        }
+
+    .tq-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 54px;
+        padding: 8px 16px;
+        background: #E4E9E3;
+        color: black;
     }
 
-    .selected-row {
-        background-color: #a4f5da !important;
+    .tq-topbar-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: .2px;
     }
 
-    .col-lg-3 {
-        padding-right: 5px;
-        padding-left: 30px;
+    .tq-menu {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: black;
+        font-size: 18px;
     }
 
-    .btn-table {
-        font-size: 12px !important;
-        padding: 1px 5px !important;
-        line-height: 1 !important;
-        height: 20px;
-        border-radius: 3px;
+    .tq-top-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
     }
 
-    .col-lg-6 {
-        padding-right: 20px;
+    .tq-top-btn {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 7px;
+        border: 1px solid rgba(255,255,255,.45);
+        background: transparent;
+        color: #fff;
+        font-weight: 600;
+        font-size: 13px;
     }
 
-   
+        .tq-top-btn:hover,
+        .tq-menu:hover {
+            background: rgba(255,255,255,.12);
+        }
 
+    .tq-body {
+        padding: 16px;
+    }
+
+    .tq-card {
+        background: #fff;
+        border: 1px solid #e3ebf4;
+        border-radius: 12px;
+        box-shadow: 0 1px 2px rgba(16, 42, 77, .04);
+        margin-bottom: 14px;
+    }
+
+    .tq-card-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        font-weight: 700;
+        color: #16365c;
+        background: #f8fbfe;
+        border-bottom: 1px solid #e6eef6;
+        border-radius: 12px 12px 0 0;
+    }
+
+        .tq-card-head i {
+            color: #2f6fad;
+        }
+
+    .tq-card-body {
+        padding: 16px;
+    }
+
+    .tq-meta-row {
+        display: grid;
+        grid-template-columns: 150px minmax(180px, 440px);
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+        .tq-meta-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .tq-meta-row > label {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+    .tq-meta-control {
+        display: flex;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .tq-app .form-control {
+        width: 100%;
+        max-width: 100%;
+        height: 38px;
+        padding: 6px 10px;
+        font-size: 14px;
+        color: #1e293b;
+        background: #fff;
+        border: 1px solid #d5deea;
+        border-radius: 6px;
+        box-shadow: none;
+    }
+
+        .tq-app .form-control[readonly] {
+            background: #f8fafc;
+            color: #334155;
+        }
+
+        .tq-app .form-control[disabled] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .tq-app .form-control:focus {
+            border-color: #2f6fad;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(47, 111, 173, .16);
+        }
+
+        .tq-app .form-control::-webkit-input-placeholder {
+            color: #94a3b8;
+        }
+
+    .tq-app textarea.form-control {
+        height: auto;
+        min-height: 76px;
+        resize: vertical;
+    }
+
+    .tq-find {
+        flex: 0 0 auto;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 6px;
+        border: 1px solid #2f6fad;
+        background: #fff;
+        color: #1d4f86;
+        font-weight: 700;
+    }
+
+    .tq-mat-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #tableId {
+        width: 100%;
+        min-width: 760px;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: #fff;
+    }
+
+        #tableId thead th {
+            background: #5e97cf;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            padding: 10px 12px;
+            border: none;
+            white-space: nowrap;
+        }
+
+        #tableId tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e8eef5;
+            font-size: 13.5px;
+            vertical-align: middle;
+            background: #fff;
+        }
+
+        #tableId tbody tr:nth-child(even) td {
+            background: #f8fbfe;
+        }
+
+        #tableId tbody tr.selected-row td {
+            background: #e7f8ef !important;
+        }
+
+    .tq-name {
+        font-weight: 600;
+        color: #16365c;
+    }
+
+    .tq-num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tq-doc-btn, .tq-btn {
+        border: 0;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .tq-btn {
+        min-height: 30px;
+        padding: 4px 14px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 13px;
+        margin: 2px;
+    }
+
+    .tq-btn-add {
+        background: #1f9d55;
+        color: #fff;
+    }
+
+    .tq-btn-edit {
+        background: #d97706;
+        color: #fff;
+    }
+
+    .tq-btn-view {
+        background: #e8f2fb;
+        color: #1d4f86;
+    }
+
+    .tq-btn-delete {
+        background: #fff;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .tq-empty {
+        margin: 0;
+        padding: 28px 16px;
+        text-align: center;
+        color: #b91c1c;
+        font-weight: 700;
+    }
+
+    .tq-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 36px;
+    }
+
+    .tq-full {
+        grid-column: 1 / -1;
+    }
+
+    .tq-field label {
+        display: block;
+        margin: 0 0 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #526173;
+    }
+
+    .req {
+        color: #e11d48;
+        margin-left: 2px;
+    }
+
+    /* Section blocks inside the form card (Supplier / Quantity / Price / Delivery) */
+    .tq-sec {
+        margin-top: 22px;
+    }
+
+        .tq-sec:first-child {
+            margin-top: 0;
+        }
+
+    .tq-sec-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+        padding: 0 0 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #16365c;
+        border-bottom: 1px solid #e6eef6;
+    }
+
+        .tq-sec-title i {
+            color: #2f6fad;
+        }
+
+    .tq-pair {
+        display: flex;
+        gap: 8px;
+    }
+
+        .tq-pair > .form-control {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .tq-pair > .tq-unit {
+            flex: 0 0 112px;
+            max-width: 112px;
+        }
+
+    /* Price / Per / Unit */
+    .tq-trio {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 14px 16px;
+        padding: 12px;
+        border: 1px solid #d7e5f2;
+        border-radius: 10px;
+        background: #f8fbfe;
+    }
+
+    .tq-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #cfe0f1;
+        border-radius: 10px;
+        background: #f0f7ff;
+    }
+
+        .tq-total > label {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: #16365c;
+        }
+
+    .tq-app .tq-total .form-control {
+        max-width: 260px;
+        height: 46px;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: right;
+        color: #16365c;
+        background: #fff;
+    }
+
+    .tq-date {
+        position: relative;
+    }
+
+        .tq-date .form-control {
+            padding-right: 34px;
+        }
+
+        .tq-date .fa-calendar {
+            position: absolute;
+            right: 10px;
+            top: 11px;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+    .tq-acc {
+        margin-top: 22px;
+        border: 1px solid #d7e5f2;
+        border-radius: 10px;
+        background: #f8fbfe;
+    }
+
+    .tq-acc-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 14px;
+        border: 0;
+        background: transparent;
+        color: #1e4e86;
+        font-weight: 700;
+        font-size: 14px;
+        text-align: left;
+    }
+
+        .tq-acc-toggle .fa {
+            transition: transform .18s ease;
+        }
+
+        .tq-acc-toggle .is-open {
+            transform: rotate(180deg);
+        }
+
+    .tq-acc-body {
+        padding: 12px 14px 16px;
+        background: #fff;
+        border-top: 1px solid #e6eef6;
+    }
+
+    .tq-extra-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 28px;
+    }
+
+    .tq-extra-item {
+        display: grid;
+        grid-template-columns: minmax(120px, 46%) 1fr;
+        gap: 8px;
+        align-items: start;
+    }
+
+        .tq-extra-item > label {
+            margin: 8px 0 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #3e5166;
+        }
+
+    .tq-attach-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .tq-doc-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .tq-file-name {
+        font-weight: 700;
+        color: #1e3a5f;
+        word-break: break-all;
+    }
+
+    .tq-link {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid #c9d8ea;
+        background: #fff;
+        color: #1d4f86;
+        font-weight: 700;
+    }
+
+    .tq-link-danger {
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .tq-savebar {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 16px;
+    }
+
+    .tq-btn-save {
+        min-height: 42px;
+        padding: 8px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #1d6bb8;
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+        .tq-btn-save:hover {
+            background: #185a9c;
+        }
 
     .readonly-mode input,
     .readonly-mode select,
     .readonly-mode textarea {
         pointer-events: none;
-        background-color: #f8f9fa !important;
+        background: #f4f7fb !important;
     }
 
-    .readonly-mode button,
-    .readonly-mode .btn {
-        pointer-events: none;
+    .tq-app .modal-header {
+        background: #fff;
+        color: #fff;
+        border-bottom: 0;
     }
 
+        .tq-app .modal-header .close {
+            color: #fff;
+            opacity: 1;
+            text-shadow: none;
+        }
 
+    .tq-app .modal-title {
+        color: black;
+        font-weight: 700;
+    }
 
+    .tq-app .modal-content {
+        border: 0;
+        border-radius: 12px;
+    }
+
+    .tq-app .modal .table thead th {
+        background: #fff;
+        color: #fff;
+    }
+
+    #mydiv .overlay {
+        background: #1b4f8a;
+        color: #fff;
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-weight: 700;
+    }
+
+    #mydiv {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 4000;
+        display: flex;
+        background: rgba(243, 246, 251, .72);
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Tablet: keep two columns, give the summary and save bar more room */
+    @@media (max-width: 1199px) {
+        .tq-savebar .tq-btn-save {
+            width: 100%;
+        }
+
+        .tq-body {
+            padding: 12px;
+        }
+
+        .tq-grid, .tq-extra-grid {
+            gap: 12px 18px;
+        }
+    }
+
+    /* Phone: single column, material cards, sticky save */
+    @@media (max-width: 767px) {
+        .tq-app {
+            margin: 0 -10px;
+        }
+
+        .tq-topbar {
+            padding: 8px 10px;
+        }
+
+        .tq-topbar-title {
+            font-size: 16px;
+        }
+
+        .tq-top-btn {
+            padding: 0 10px;
+        }
+
+        .tq-body {
+            padding: 10px;
+        }
+
+        .tq-card-body {
+            padding: 12px;
+        }
+
+        .tq-meta-row {
+            grid-template-columns: 108px minmax(0, 1fr);
+            gap: 8px;
+        }
+
+        .tq-grid,
+        .tq-extra-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .tq-extra-item {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+
+            .tq-extra-item > label {
+                margin-top: 0;
+            }
+
+        .tq-trio {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1fr);
+            gap: 8px;
+            padding: 10px;
+        }
+
+        .tq-total {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .tq-app .tq-total .form-control {
+            max-width: 100%;
+        }
+
+        .tq-app .form-control,
+        .tq-find,
+        .tq-btn-save,
+        .tq-top-btn,
+        .tq-link {
+            font-size: 16px;
+        }
+
+        .tq-app .form-control,
+        .tq-find {
+            height: 44px;
+        }
+
+        .tq-app textarea.form-control {
+            height: auto;
+        }
+
+        .tq-app .tq-total .form-control {
+            height: 50px;
+            font-size: 22px;
+        }
+
+        .tq-mat-wrap {
+            overflow: visible;
+        }
+
+        #tableId {
+            min-width: 0;
+        }
+
+            #tableId thead {
+                display: none;
+            }
+
+            #tableId,
+            #tableId tbody,
+            #tableId tr,
+            #tableId td {
+                display: block;
+                width: auto;
+                min-width: 0;
+            }
+
+                #tableId tbody tr {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) auto auto auto;
+                    grid-template-areas:
+                        "name qty unit doc"
+                        "code code action action";
+                    gap: 6px 8px;
+                    margin: 0 0 10px;
+                    padding: 12px;
+                    border: 1px solid #e5edf5;
+                    border-radius: 10px;
+                    background: #fff;
+                }
+
+                    #tableId tbody tr.selected-row {
+                        border-color: #1f9d55;
+                        background: #f3fbf6;
+                    }
+
+                #tableId tbody td {
+                    border: 0;
+                    padding: 0;
+                    background: transparent !important;
+                    text-align: left !important;
+                }
+
+                #tableId td.tq-name {
+                    grid-area: name;
+                    font-size: 15px;
+                }
+
+                #tableId td.tq-qty {
+                    grid-area: qty;
+                    align-self: center;
+                    color: #334155;
+                }
+
+                #tableId td.tq-unit {
+                    grid-area: unit;
+                    align-self: center;
+                }
+
+                #tableId td.tq-doc {
+                    grid-area: doc;
+                    text-align: right !important;
+                }
+
+                #tableId td.tq-code {
+                    grid-area: code;
+                    color: #64748b;
+                    font-size: 12px;
+                    align-self: center;
+                }
+
+                #tableId td.tq-action {
+                    grid-area: action;
+                    text-align: right !important;
+                }
+
+        .tq-attach-row,
+        .tq-doc-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+            .tq-link, .tq-doc-actions .tq-link {
+                width: 100%;
+            }
+
+        .tq-panel {
+            padding-bottom: 78px;
+        }
+
+        .tq-savebar {
+            position: fixed;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            z-index: 1030;
+            margin: 0;
+            padding: 0;
+        }
+
+        .tq-btn-save {
+            width: 100%;
+            min-height: 48px;
+            box-shadow: 0 8px 24px rgba(15, 40, 80, .2);
+        }
+
+        .tq-app .modal-dialog,
+        #AllDocumentsViewModal .modal-dialog,
+        #DocumentPreviewModal .modal-dialog,
+        #InvitationModal .modal-dialog,
+        #QuotationModal .modal-dialog,
+        #deleteConfirmModal .modal-dialog {
+            width: auto !important;
+            max-width: calc(100vw - 16px);
+            margin: 8px auto;
+        }
+
+        .tq-app .modal-content {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .tq-app .modal-body,
+        .tq-app .modal .table-responsive {
+            padding: 10px 12px;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: auto;
+        }
+        /* Kill forced wide tables so modals never slide horizontally */
+        .tq-app .modal .pnlView,
+        #InvitationModal .pnlView,
+        #QuotationModal .pnlView,
+        #AllDocumentsViewModal .table {
+            min-width: 0 !important;
+            width: 100% !important;
+        }
+        /* Card-style rows for Invitation / Quotation list modals (same idea as #tableId) */
+        #InvitationModal table thead,
+        #QuotationModal table thead {
+            display: none;
+        }
+
+        #InvitationModal table,
+        #InvitationModal table tbody,
+        #InvitationModal table tr,
+        #InvitationModal table td,
+        #QuotationModal table,
+        #QuotationModal table tbody,
+        #QuotationModal table tr,
+        #QuotationModal table td {
+            display: block;
+            width: auto;
+            min-width: 0;
+        }
+
+            #InvitationModal table tbody tr,
+            #QuotationModal table tbody tr {
+                display: grid;
+                grid-template-columns: 1fr auto;
+                gap: 6px 10px;
+                margin: 0 0 10px;
+                padding: 12px;
+                border: 1px solid #e5edf5;
+                border-radius: 10px;
+                background: #fff;
+            }
+
+            #InvitationModal table tbody td,
+            #QuotationModal table tbody td {
+                border: 0;
+                padding: 0;
+                background: transparent !important;
+                text-align: left !important;
+                white-space: normal;
+            }
+                /* InvitationModal: SL | RFQ No | RFQ Date | RFQ Deadline | Action */
+                #InvitationModal table tbody td:nth-child(1) {
+                    display: none;
+                }
+
+                #InvitationModal table tbody td:nth-child(2) {
+                    grid-column: 1;
+                    font-weight: 700;
+                    color: #16365c;
+                    font-size: 15px;
+                }
+
+                #InvitationModal table tbody td:nth-child(3),
+                #InvitationModal table tbody td:nth-child(4) {
+                    grid-column: 1;
+                    color: #64748b;
+                    font-size: 13px;
+                }
+
+                #InvitationModal table tbody td:nth-child(5) {
+                    grid-column: 2;
+                    grid-row: 1 / span 3;
+                    align-self: center;
+                    text-align: right !important;
+                }
+                /* QuotationModal: SL | Quot No | Quot Date | RFQ No | RFQ Date | RFQ Deadline | Action */
+                #QuotationModal table tbody td:nth-child(1) {
+                    display: none;
+                }
+
+                #QuotationModal table tbody td:nth-child(2) {
+                    grid-column: 1;
+                    font-weight: 700;
+                    color: #16365c;
+                    font-size: 15px;
+                }
+
+                #QuotationModal table tbody td:nth-child(3),
+                #QuotationModal table tbody td:nth-child(4),
+                #QuotationModal table tbody td:nth-child(5),
+                #QuotationModal table tbody td:nth-child(6) {
+                    grid-column: 1;
+                    color: #64748b;
+                    font-size: 13px;
+                }
+
+                #QuotationModal table tbody td:nth-child(7) {
+                    grid-column: 2;
+                    grid-row: 1 / span 5;
+                    align-self: center;
+                    text-align: right !important;
+                }
+
+            #InvitationModal table tfoot td,
+            #QuotationModal table tfoot td {
+                display: block;
+                width: 100%;
+                padding: 8px 0;
+                border: 0;
+            }
+        /* Documents modal – stacked cards, no horizontal scroll */
+        #AllDocumentsViewModal .table thead {
+            display: none;
+        }
+
+        #AllDocumentsViewModal .table,
+        #AllDocumentsViewModal .table tbody,
+        #AllDocumentsViewModal .table tr,
+        #AllDocumentsViewModal .table td {
+            display: block;
+            width: auto;
+            min-width: 0;
+        }
+
+            #AllDocumentsViewModal .table tbody tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin: 0 0 10px;
+                padding: 12px;
+                border: 1px solid #e5edf5;
+                border-radius: 10px;
+                background: #fff;
+            }
+
+            #AllDocumentsViewModal .table tbody td {
+                border: 0;
+                padding: 0;
+                background: transparent !important;
+            }
+
+                #AllDocumentsViewModal .table tbody td:last-child {
+                    flex: 0 0 auto;
+                    display: flex;
+                    gap: 6px;
+                }
+
+        #DocumentPreviewModal iframe {
+            height: 58vh !important;
+        }
+
+        #DocumentPreviewModal img {
+            max-width: 100% !important;
+            max-height: 58vh !important;
+        }
+
+        .modal-header .close {
+            min-width: 44px;
+            min-height: 44px;
+        }
+
+        #toast-container {
+            left: 8px !important;
+            right: 8px !important;
+            width: auto !important;
+        }
+
+            #toast-container > div {
+                width: 100% !important;
+            }
+    }
+
+    @@media (max-width: 380px) {
+
+        .tq-topbar .tq-top-actions .tq-top-btn {
+            background: #3c8dbc !important;
+            background-color: #3c8dbc !important;
+            border: 1px solid #367fa9 !important;
+            color: #ffffff !important;
+        }
+
+            .tq-topbar .tq-top-actions .tq-top-btn:hover,
+            .tq-topbar .tq-top-actions .tq-top-btn:focus,
+            .tq-topbar .tq-top-actions .tq-top-btn:active {
+                background: #367fa9 !important;
+                border-color: #204d74 !important;
+                color: #ffffff !important;
+            }
+
+            .tq-topbar .tq-top-actions .tq-top-btn i {
+                color: #ffffff !important;
+            }
+
+        .tq-topbar .tq-top-actions .tq-btn-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .tq-meta-row {
+            grid-template-columns: 96px minmax(0, 1fr);
+        }
+
+        .tq-pair > .tq-unit {
+            flex-basis: 96px;
+            max-width: 96px;
+        }
+    }
 </style>
 
-<div class="box box-primary box-body" ng-controller="FinancialQuotationCtrl">
+<script type="text/javascript">
+    (function () {
+        var meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'viewport');
+            document.head.appendChild(meta);
+        }
+        var content = meta.getAttribute('content') || '';
+        if (!/width\s*=\s*device-width/i.test(content)) {
+            meta.setAttribute('content', 'width=device-width, initial-scale=1');
+        }
+    })();
+</script>
 
+<div class="tq-app" ng-controller="FinancialQuotationCtrl">
 
-
-
-    <div class="box-header with-border" style="font-family: Verdana; background: #E4E9E3; color: black; ">
-        <i class="fa fa-user"></i>
-        <h3 style="font-family: Verdana" class="box-title">Financial Quotation</h3>
-
-
-        <div class="box-tools pull-right">
-            <div class="col-lg-12 pull-right">
-                <div class="btn-group pull-right" style="margin-left: 4px; margin-right: 4px;">
-                    <button type="button" data-ng-click="Refresh()" class="btn btn-warning btn-flat pull-right" ng-disabled="btnRefresh"><i class="fa fa-refresh" style="padding-right: 5px"></i>Refresh</button>
-                </div>
-
-                <div class="btn-group pull-right" style="margin-left: 4px; margin-right: 4px;">
-                    <button type="button" data-ng-click="Search()" class="btn btn-flat btn-primary pull-right " ng-disabled="btnSave"><i class="fa fa-search" style="padding-right: 5px"></i>Search</button>
-                </div>
-                @*<div class="btn-group pull-right" style="margin-left: 4px; margin-right: 4px;">
-                        <button type="button" data-ng-click="submit()" class="btn btn-flat btn-primary pull-right " ng-disabled="btnSave"><i class="fa fa-save" style="padding-right: 5px"></i>Submit</button>
-                    </div>*@
-
-
-            </div>
+    <header class="tq-topbar">
+        <div class="tq-topbar-title">
+            <button type="button" class="tq-menu" aria-label="Menu"
+                    onclick="var b=document.querySelector('.sidebar-toggle'); if(b){b.click();} return false;">
+                <i class="fa fa-user"></i>
+            </button>
+            <span>Financial Quotation</span>
         </div>
-    </div>
-
-
-
-
-    <div class="box-body " style="margin: 1%; padding: 5px 10px 10px 10px;" data-ng-disabled="">
-        <div class="row">
-            <div class="col-lg-2">
-                <div class="form-group">
-                    <label for="InvitationNumber">RFQ No </label>
-                </div>
-            </div>
-            <div class="col-lg-2">
-                <div class="form-group">
-                    <input id="InvitationNumber" name="InvitationNumber" ng-model="InvitationNumber" readonly class="form-control" autofocus />
-
-                </div>
-            </div>
-
-            <div class="col-lg-1">
-                <button type="button"
-                        ng-show="!fromDashboard && !Quotation"
-                        ng-click="InvitationList()"
-                        class="form-control">
-                    Search
-                </button>
-            </div>
+        <div class="tq-top-actions">
+            <button type="button" class="tq-top-btn" style="background: #3c8dbc" data-ng-click="Search()" ng-disabled="btnSave">
+                <i class="fa fa-search"></i> <span class="tq-btn-label">Search</span>
+            </button>
+            <button type="button" class="tq-top-btn" style="background: #F39C12" data-ng-click="Refresh()" ng-disabled="btnRefresh">
+                <i class="fa fa-refresh"></i> <span class="tq-btn-label">Refresh</span>
+            </button>
         </div>
+    </header>
 
-        <div class="row">
-            <div class="col-lg-2">
-                <div class="form-group">
-                    <label for="InvitationSendingPerson">Contact Person </label>
+    <div class="tq-body">
+
+        <!-- ===================== RFQ / QUOTATION SUMMARY ===================== -->
+        <section class="tq-card">
+            <div class="tq-card-body tq-meta">
+                <div class="tq-meta-row">
+                    <label for="InvitationNumber">RFQ No</label>
+                    <div class="tq-meta-control">
+                        <input id="InvitationNumber" name="InvitationNumber" ng-model="InvitationNumber" readonly class="form-control" autofocus />
+                        <button type="button" class="tq-find"
+                                ng-show="!fromDashboard && !Quotation"
+                                ng-click="InvitationList()">
+                            Search
+                        </button>
+                    </div>
+                </div>
+                <div class="tq-meta-row">
+                    <label for="InvitationSendingPerson">Contact Person</label>
+                    <div class="tq-meta-control">
+                        <input id="InvitationSendingPerson" name="InvitationSendingPerson" ng-model="InvitationSendingPerson" readonly class="form-control" />
+                    </div>
+                </div>
+                <div class="tq-meta-row">
+                    <label for="ContactNumber">Contact Number</label>
+                    <div class="tq-meta-control">
+                        <input id="ContactNumber" name="ContactNumber" ng-model="ContactNumber" readonly class="form-control" />
+                    </div>
+                </div>
+                <div class="tq-meta-row" ng-if="Quotation">
+                    <label for="QuotationNumber">Quotation No</label>
+                    <div class="tq-meta-control">
+                        <input id="QuotationNumber" name="QuotationNumber" type="text" data-ng-model="Quotation" class="form-control" placeholder="Quotation No" ng-readonly="true" />
+                    </div>
+                </div>
+                <div class="tq-meta-row" ng-if="Quotation && lowestshowstatus">
+                    <label for="LowestPriceNo">Lowest Quoted Price</label>
+                    <div class="tq-meta-control">
+                        <input id="LowestPriceNo" name="LowestPriceNo" type="text" data-ng-model="lowestPrice" class="form-control text-right" placeholder="Lowest Price" ng-readonly="true" />
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-3" style="padding-left:15px;">
-                <div class="form-group">
-                    <input id="InvitationSendingPerson" name="InvitationSendingPerson" ng-model="InvitationSendingPerson" readonly class="form-control" autofocus />
+        </section>
 
-                </div>
+        <!-- ===================== MATERIAL LIST ===================== -->
+        <section class="tq-card" ng-show="flagToShowMasterTbl">
+            <div class="tq-card-head">
+                @*<i class="fa fa-list-alt"></i>*@
+                <span>Material List</span>
             </div>
-
-        </div>
-
-        <div class="row">
-            <div class="col-lg-2">
-                <div class="form-group">
-                    <label for="ContactNumber">Contact Number </label>
-                </div>
-            </div>
-            <div class="col-lg-3" style="padding-left:15px;">
-                <div class="form-group">
-                    <input id="ContactNumber" name="ContactNumber" ng-model="ContactNumber" readonly class="form-control" autofocus />
-
-                </div>
-            </div>
-
-        </div>
-
-        <div class="row">
-            <div class="col-lg-2" ng-if="Quotation">
-                <div class="form-group">
-                    <label for="QuotationNumber">Quotation No </label>
-                </div>
-            </div>
-            <div class="col-lg-2" ng-if="Quotation">
-                <div class="form-group">
-                    <input id="QuotationNumber" name="QuotationNumber" type="text" data-ng-model="Quotation" class="form-control"
-                           placeholder="Quotation No" ng-readonly="true" />
-                    @*<div ng-show="masterDataFrm.$submitted || masterDataFrm.UDCode.$touched">
-                        <span ng-show="masterDataFrm.UDCode.$error.required" class="label label-danger">Please enter UD Code</span>
-                    </div>*@
-                </div>
-            </div>
-            <div class="col-lg-4"></div>
-            <div class="col-lg-2" ng-if="Quotation && lowestshowstatus">
-                <div class="form-group">
-                    <label for="LowestPrice">Lowest Quoted Price </label>
-                </div>
-            </div>
-            <div class="col-lg-2" ng-if="Quotation && lowestshowstatus">
-                <div class="form-group">
-                    <input id="LowestPriceNo" name="LowestPriceNo" type="text" data-ng-model="lowestPrice" class="form-control text-right"
-                           placeholder="LowestPrice No" ng-readonly="true" />
-                    @*<div ng-show="masterDataFrm.$submitted || masterDataFrm.UDCode.$touched">
-                        <span ng-show="masterDataFrm.UDCode.$error.required" class="label label-danger">Please enter UD Code</span>
-                    </div>*@
-                </div>
-            </div>
-
-
-
-        </div>
-
-    </div>
-
-
-
-    <div style=" margin: 1%; background-color: #f0f0f0; box-shadow: 2px 2px 5px #888888; padding: 0px 10px 0px 10px;" ng-show="flagToShowMasterTbl">
-
-        <div class="col-sm-12 col-md-12 col-lg-12" style="padding: 11px;">
-            <div ng-if="flagToShow" style="text-align:center">
-                <h4 style="color:red;">No data available!</h4>
-            </div>
-            @* Master Table *@
-            <div id="PndRecomAndApprovalTable" class="table-responsive" ng-if="!flagToShow">
-                @*<h5 style="color:chocolate; font-weight:bold">No of Requisitions: {{prList[0].Row_count}}</h5>*@
-                <table id="tableId" st-table="GridDisplayCollection" st-safe-src="MaterialList" class="table table-condensed table-bordered table-striped table-hover pnlView">
+            <div ng-if="flagToShow" class="tq-empty">No data available!</div>
+            <div id="PndRecomAndApprovalTable" class="tq-mat-wrap" ng-show="!flagToShow">
+                <table id="tableId" st-table="GridDisplayCollection" st-safe-src="MaterialList" class="pnlView">
                     <thead>
-                        <tr style="font-size: 15px;">
-                            <th colspan="7" style="text-align: left;font-weight: bold">Material List</th>
-                        </tr>
-                        <tr style="background-color: #84abc1; color: darkblue; font-size: 12px;">
-                            <th style="text-align:center">Material Code</th>
-                            <th style="text-align:center">Material Name</th>
-                            <th style="text-align:center">RFQ Quantity</th>
-                            <th style="text-align:center">RFQ Unit</th>
-                            <th style="text-align:center">Documents</th>
-                            @*<th style="text-align:center">Master Documents</th>*@
-                            @*<th style="text-align:center">Type</th>*@
-                            <th style="text-align:center">Action</th>
+                        <tr>
+                            <th>Material Code</th>
+                            <th>Material Name</th>
+                            <th>RFQ Quantity</th>
+                            <th>RFQ Unit</th>
+                            <th>Documents</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr id="rowID" ng-repeat="row in GridDisplayCollection" style="height:20px; font-size:13px;" ng-class="{'selected-row': row.selected}">
-                            <td class="col-lg-2 col-md-2 col-sm-2" style="text-align:center">{{formatMaterialCode(row.materialCode)}}</td>
-                            <td class="col-lg-4 col-md-4 col-sm-4">{{row.materialName}}</td>
-                            <td class="col-lg-2 col-md-2 col-sm-2" style="text-align:right">{{row.MaterialQuantity| number:3}}</td>
-                            <td class="col-lg-1 col-md-1 col-sm-1" style="text-align:center">{{row.Unit}}</td>
-                          
-
-                            <td class="col-lg-1 col-md-1 col-sm-1 text-center">
-                                <button type="button"
-                                        class="btn btn-info btn-table"
+                        <tr ng-repeat="row in GridDisplayCollection" ng-class="{'selected-row': row.selected}">
+                            <td class="tq-code">{{formatMaterialCode(row.materialCode)}}</td>
+                            <td class="tq-name">{{row.materialName}}</td>
+                            <td class="tq-qty tq-num">{{row.MaterialQuantity | number:3}}</td>
+                            <td class="tq-unit">{{row.Unit}}</td>
+                            <td class="tq-doc">
+                                <button type="button" class="tq-btn tq-btn-view" title="Documents"
                                         ng-click="OpenAllDocumentsModal(row)"
                                         ng-show="row.sampleDocId || row.MasterDocumentID">
-                                    Details <i class="fa fa-eye"></i>
+                                    <i class="fa fa-eye"></i> Details
                                 </button>
                             </td>
-
-
-
-                            <td class="col-lg-2 col-md-2 col-sm-2 text-center">
-
-                                <!-- Add/Edit Button -->
-                                <button ng-if="lowestshowstatus == 1"
+                            <td class="tq-action">
+                                <button type="button"
+                                        ng-if="lowestshowstatus == 1"
                                         ng-click="DetailItem(row, $index + 1)"
-                                        ng-class="{
-                'btn btn-success btn-table': row.Action === 'A',
-                'btn btn-warning btn-table': row.Action !== 'A'
-            }">
+                                        class="tq-btn"
+                                        ng-class="{'tq-btn-add': row.Action === 'A', 'tq-btn-edit': row.Action !== 'A'}">
                                     {{ row.Action === 'A' ? 'Add' : 'Edit' }}
                                 </button>
-
-                                <!-- Delete Button -->
-                                <button ng-if="lowestshowstatus == 1 && row.FinanQuotationItemID"
+                                <button type="button"
+                                        ng-if="lowestshowstatus == 1 && row.FinanQuotationItemID"
                                         ng-click="openDeleteModal(row)"
-                                        class="btn btn-danger btn-table"
-                                        style="margin-left:4px">
+                                        class="tq-btn tq-btn-delete">
                                     Delete
                                 </button>
-
-                                <!-- View Button -->
-                                <button ng-if="lowestshowstatus == 0"
+                                <button type="button"
+                                        ng-if="lowestshowstatus == 0"
                                         ng-click="DetailItem(row, $index + 1)"
-                                        class="btn btn-info btn-table">
+                                        class="tq-btn tq-btn-view">
                                     View
                                 </button>
-
                             </td>
-
-
-
-                            @*<td class="col-lg-1 col-md-1 col-sm-1" style="text-align:center">
-                                    <button ng-click="DetailItem(row)">
-                                        {{ row.Action === 'A' ? 'Add' : 'Edit' }}
-                                    </button>
-
-                                </td>*@
-
                         </tr>
                     </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="9" class="text-center">
-                            </td>
-                        </tr>
-                    </tfoot>
                 </table>
-
-
-
-             
-
             </div>
-        </div>
+        </section>
 
-    </div>
+        <!-- ===================== QUOTATION FORM ===================== -->
+        <section class="tq-card" ng-show="TechnicalQuote">
+            <div class="tq-card-body">
 
-    <div style=" margin: 1%; background-color: #f0f0f0; box-shadow: 2px 2px 5px #888888; padding: 0px 10px 0px 10px;" ng-show="TechnicalQuote">
+                <!-- ============ p === 1  :  IMPORT ============ -->
+                <div class="tq-panel" ng-show="p===1">
+                    <div class="readonly-section" ng-class="{'readonly-mode': lowestshowstatus == 0}">
 
-
-
-
-        <div class="row" ng-show="p===1" style="padding:11px; border-radius:10px; border:2px solid #b7ced5; background:#f8f9fa;">
-
-            <div class="readonly-section"
-                 ng-class="{'readonly-mode': lowestshowstatus == 0}">
-
-
-
-
-                <div class="row mt-2">
-                    <div class="col-lg-3"><label>Supplier Name</label></div>
-                    <div class="col-lg-3" style="padding-left:0px;"><input type="text" class="form-control" ng-model="FinancialQuotationDetail.SupplierName" /></div>
-
-                    <div class="col-lg-3"><label>Local Agent Name</label></div>
-                    <div class="col-lg-3" style="padding-left:0px;"><input type="text" class="form-control" ng-model="FinancialQuotationDetail.LocalAgentName" /></div>
-                </div>
-
-                <div class="row mt-3 gx-3 gy-0">
-
-                    <!-- LEFT SIDE -->
-                    <div class="col-lg-6">
-
-
-                        <div class="card border p-3 mb-3">
-                            <h4 class="mb-3 text-center"><strong>Quantity</strong></h4>
-                            <!-- your full Quantity content here (unchanged) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Quotation Qty<span class="text-danger">*</span></label></div>
-
-                                <div class="col-lg-4" style="padding-right:0px;padding-left:0px;">
-                                    <input type="text"
-                                           class="form-control text-right"
-                                           ng-model="FinancialQuotationDetail.QuotationQty"
-                                           three-decimals>
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title"><i class="fa fa-building-o"></i> Supplier</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label>Supplier Name</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.SupplierName" placeholder="Supplier Name" />
                                 </div>
-                                <div class="col-lg-2" style="padding-left: 0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.QuotationQtyUnit"
-                                            ng-change="syncPriceUnit()"
-                                            ng-required="true"
-                                            ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
-                                        <option value="" style="display:none">---</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Quotation Validity<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control DatePicker"
-                                           id="QuotationValidity1"
-                                           ng-model="FinancialQuotationDetail.QuotationValidity"
-                                           ng-required="true">
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Qty Tolerance (%)</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="number" class="form-control"
-                                           id="QtyTolerance"
-                                           ng-model="FinancialQuotationDetail.QtyTolerance" min="0"
-                                           ng-blur="checkAndFormat('QtyTolerance1')">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Minimum Order Qty (MOQ)</label></div>
-                                <div class="col-lg-4" style="padding-left:0px;padding-right:0px;">
-                                    <input type="text" class="form-control text-right" ng-model="FinancialQuotationDetail.MinimumOrderQty"
-                                           three-decimals
-                                           onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 46">
-                                </div>
-
-                                <div class="col-lg-2" style="padding-left: 0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.QuotationQtyUnit"
-                                            ng-disabled="true"
-                                            ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
-                                        <option value="" style="display:none">---</option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label>Local Agent Name</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.LocalAgentName" placeholder="Local Agent Name" />
                                 </div>
                             </div>
                         </div>
 
-
-
-                        <!-- PRICE CARD -->
-
-
-
-                        <br />
-
-
-                        <div class="card border p-3">
-                            <h4 class="mb-3 text-center"><strong>Price</strong></h4>
-                            <!-- Currency (UNCHANGED STRUCTURE) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6">
-                                    <label>
-                                        Currency<span class="text-danger">*</span>
-                                    </label>
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-cubes">*@</i> Quantity</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label>Quotation Qty<span class="req">*</span></label>
+                                    <div class="tq-pair">
+                                        <input type="text" class="form-control text-right"
+                                               ng-model="FinancialQuotationDetail.QuotationQty"
+                                               three-decimals />
+                                        <select class="form-control tq-unit"
+                                                ng-model="FinancialQuotationDetail.QuotationQtyUnit"
+                                                ng-change="syncPriceUnit()"
+                                                ng-required="true"
+                                                ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
+                                            <option value="" style="display:none">---</option>
+                                        </select>
+                                    </div>
                                 </div>
-
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select id="Currency"
-                                            class="form-control"
-                                            ng-model="FinancialQuotationDetail.Currency"
-                                            ng-options="ItemTypes as ItemTypes.MasterDataValue
-                 for ItemTypes in ItemTypeList
-                 track by ItemTypes.MasterDataValue"
-                                            ng-required="true"
-                                            style="height: 26px; font-size:smaller">
-
-                                        <option value="" selected style="display:none">
-                                            -- Select One --
-                                        </option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label for="QuotationValidity1">Quotation Validity<span class="req">*</span></label>
+                                    <div class="tq-date">
+                                        <input type="text" class="form-control DatePicker" id="QuotationValidity1" placeholder="DD/MM/YYYY"
+                                               ng-model="FinancialQuotationDetail.QuotationValidity"
+                                               ng-required="true" />
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
+                                </div>
+                                <div class="tq-field">
+                                    <label for="QtyTolerance">Qty Tolerance (%)</label>
+                                    <input type="number" class="form-control" id="QtyTolerance" min="0" placeholder="0"
+                                           ng-model="FinancialQuotationDetail.QtyTolerance"
+                                           ng-blur="checkAndFormat('QtyTolerance')" />
+                                </div>
+                                <div class="tq-field">
+                                    <label>Minimum Order Qty (MOQ)</label>
+                                    <div class="tq-pair">
+                                        <input type="text" class="form-control text-right"
+                                               ng-model="FinancialQuotationDetail.MinimumOrderQty"
+                                               three-decimals
+                                               onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 46" />
+                                        <select class="form-control tq-unit"
+                                                ng-model="FinancialQuotationDetail.QuotationQtyUnit"
+                                                ng-disabled="true"
+                                                ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
+                                            <option value="" style="display:none">---</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
 
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-money"></i>*@ Price</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label for="Currency">Currency<span class="req">*</span></label>
+                                    <select id="Currency" class="form-control"
+                                            ng-model="FinancialQuotationDetail.Currency"
+                                            ng-options="ItemTypes as ItemTypes.MasterDataValue for ItemTypes in ItemTypeList track by ItemTypes.MasterDataValue"
+                                            ng-required="true">
+                                        <option value="" selected style="display:none">-- Select One --</option>
+                                    </select>
+                                </div>
+                                <div class="tq-field">
+                                    <label>Additional Taxes (If Applicable)</label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.Tax">
+                                        <option value="">--Select--</option>
+                                        <option value="Included">Included</option>
+                                        <option value="Excluded">Excluded</option>
+                                    </select>
+                                </div>
 
-                            <!-- Price Per Unit -->
-                            <br />
-                            <div class="row mb-3">
-
-                                <div class="row" style="padding: 3px; border-radius: 5px;margin:2px; border: 2px solid #b7ced5; background: #f8f9fa;margin-left:2%;">
-
-                                    <!-- Price -->
-                                    <div class="col-lg-5 text-center">
-                                        <label class="d-block text-center">
-                                            Price <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="number"
-                                               class="form-control text-end"
-                                               id="price"
-                                               placeholder="0.00"
+                                <div class="tq-full tq-trio">
+                                    <div class="tq-field">
+                                        <label for="price">Price<span class="req">*</span></label>
+                                        <input type="number" class="form-control text-right" id="price" placeholder="0.00"
                                                ng-model="FinancialQuotationDetail.Price"
-                                               ng-blur="checkAndFormat('price')">
+                                               ng-blur="checkAndFormat('price')" />
                                     </div>
-
-                                    <div class="col-lg-3 text-center">
-                                        <label class="d-block text-center">
-                                            Per <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="number"
-                                               class="form-control text-end"
+                                    <div class="tq-field">
+                                        <label>Per<span class="req">*</span></label>
+                                        <input type="number" class="form-control text-right"
                                                ng-model="FinancialQuotationDetail.Per"
-                                               ng-init="FinancialQuotationDetail.Per=1">
+                                               ng-init="FinancialQuotationDetail.Per=1" />
                                     </div>
-
-                                    <div class="col-lg-4 text-center">
-                                        <label class="d-block text-center">
-                                            Unit <span class="text-danger">*</span>
-                                        </label>
+                                    <div class="tq-field">
+                                        <label>Unit<span class="req">*</span></label>
                                         <select class="form-control"
                                                 ng-model="FinancialQuotationDetail.PriceUnit"
                                                 ng-disabled="true"
@@ -452,533 +1257,301 @@
                                             <option value="" style="display:none">---</option>
                                         </select>
                                     </div>
-
-
                                 </div>
-                            </div>
 
-
-
-
-
-
-
-
-                            <br />
-
-
-
-                            <div class="row mb-3">
-
-                                <div class="row" style="padding: 3px; border-radius: 5px;margin:2px; border: 2px solid #b7ced5; background: #f8f9fa;margin-left:2%;">
-
-                                    <!-- Price -->
-                                    <div class="col-lg-3 text-center">
-                                        <label class="d-block text-center">
-                                            Incoterms <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-control" ng-model="FinancialQuotationDetail.Incoterms"
-                                                ng-options="i.MasterDataValue for i in IncotermsList track by i.MasterDataValue">
-                                            <option value="" style="display:none">---</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-lg-5 text-center">
-                                        <label class="d-block text-center">
-                                            Destination <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-control" ng-model="FinancialQuotationDetail.IncotermsLocation"
-                                                ng-options="i.MasterDataValue for i in IncotermsLocationList track by i.MasterDataValue">
-                                            <option value="" style="display:none">---</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-lg-4 text-center">
-                                        <label class="d-block text-center">
-                                            Shipment Mode <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-control" ng-model="FinancialQuotationDetail.ShipmentMode">
-                                            <option value="">--Select--</option>
-                                            <option value="AIR">Air</option>
-                                            <option value="SEA">Sea</option>
-                                            <option value="ROAD">Road</option>
-                                            <option value="TRAIN">Train</option>
-                                            <option value="MAIL">Mail</option>
-                                            <option value="AIR/SEA">Air/Sea</option>
-                                            <option value="AIR/ROAD">Air/Road</option>
-                                            <option value="AIR/TRAIN">Air/Train</option>
-                                            <option value="AIR/SEA/ROAD">Air/Sea/Road</option>
-                                            <option value="AIR/SEA/ROAD/TRAIN">Air/Sea/Road/Train</option>
-                                            <option value="SEA/ROAD">Sea/Road</option>
-                                            <option value="SEA/TRAIN">Sea/Train</option>
-                                            <option value="ROAD/TRAIN">Road/Train</option>
-
-
-                                        </select>
-                                    </div>
-
-
+                                <div class="tq-field">
+                                    <label>Incoterms<span class="req">*</span></label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.Incoterms"
+                                            ng-options="i.MasterDataValue for i in IncotermsList track by i.MasterDataValue">
+                                        <option value="" style="display:none">---</option>
+                                    </select>
                                 </div>
-                            </div>
-
-                            <br />
-
-
-
-
-
-
-
-
-
-                            <!-- Tax -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Additional Taxes (If Applicable)</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Tax">
+                                <div class="tq-field">
+                                    <label>Destination<span class="req">*</span></label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.IncotermsLocation"
+                                            ng-options="i.MasterDataValue for i in IncotermsLocationList track by i.MasterDataValue">
+                                        <option value="" style="display:none">---</option>
+                                    </select>
+                                </div>
+                                <div class="tq-field">
+                                    <label>Shipment Mode<span class="req">*</span></label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.ShipmentMode">
                                         <option value="">--Select--</option>
-                                        <option value="Included">Included</option>
-                                        <option value="Excluded">Excluded</option>
+                                        <option value="AIR">Air</option>
+                                        <option value="SEA">Sea</option>
+                                        <option value="ROAD">Road</option>
+                                        <option value="TRAIN">Train</option>
+                                        <option value="MAIL">Mail</option>
+                                        <option value="AIR/SEA">Air/Sea</option>
+                                        <option value="AIR/ROAD">Air/Road</option>
+                                        <option value="AIR/TRAIN">Air/Train</option>
+                                        <option value="AIR/SEA/ROAD">Air/Sea/Road</option>
+                                        <option value="AIR/SEA/ROAD/TRAIN">Air/Sea/Road/Train</option>
+                                        <option value="SEA/ROAD">Sea/Road</option>
+                                        <option value="SEA/TRAIN">Sea/Train</option>
+                                        <option value="ROAD/TRAIN">Road/Train</option>
                                     </select>
                                 </div>
-                            </div>
-
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Discount</label></div>
-                                @*<div class="col-lg-3"><input type="number" class="form-control" ng-model="FinancialQuotationDetail.Discount"></div>*@
-
-                                <div class="col-lg-3" style="padding-right:0px;padding-left:0px;">
-
-                                    <input type="number" class="form-control" ng-model="FinancialQuotationDetail.Discount" id="Discount" placeholder="Enter discount"
-                                           ng-blur="checkAndFormat('Discount')">
-                                </div>
-                                <div class="col-lg-3" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control" ng-model="FinancialQuotationDetail.DiscountPer">
-                                        <option value="P">%</option>
-                                        <option value="A">Amount</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Freight</label></div>
-                                <div class="col-lg-3" style="padding-right:0px; padding-left:0px;">
-                                    <input type="number" class="form-control" id="Freight" ng-model="FinancialQuotationDetail.Freight"
-                                           ng-blur="checkAndFormat('Freight')" />
-                                </div>
-                                <div class="col-lg-3" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control" id="FreightPer" ng-model="FinancialQuotationDetail.FreightPer">
-                                        <option value="P">%</option>
-                                        <option value="A">Amount</option>
-                                    </select>
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Payment Mode<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left: 0px; padding-right: 5px;">
+                                <div class="tq-field">
+                                    <label>Payment Mode<span class="req">*</span></label>
                                     <select class="form-control" ng-model="FinancialQuotationDetail.PaymentMode"
                                             ng-options="p.MasterDataValue for p in PaymentModeList track by p.MasterDataValue">
                                         <option value="" style="display:none">---</option>
                                     </select>
                                 </div>
-                            </div>
 
-                            <br />
-                            <div class="row mb-3">
-                                <div class="col-lg-6">
-                                    <h4><strong>Total Price</strong></h4>
+                                <div class="tq-field">
+                                    <label for="Discount">Discount</label>
+                                    <div class="tq-pair">
+                                        <input type="number" class="form-control" id="Discount" placeholder="Enter discount"
+                                               ng-model="FinancialQuotationDetail.Discount"
+                                               ng-blur="checkAndFormat('Discount')" />
+                                        <select class="form-control tq-unit" ng-model="FinancialQuotationDetail.DiscountPer">
+                                            <option value="P">%</option>
+                                            <option value="A">Amount</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="tq-field">
+                                    <label for="Freight">Freight</label>
+                                    <div class="tq-pair">
+                                        <input type="number" class="form-control" id="Freight" placeholder="Freight"
+                                               ng-model="FinancialQuotationDetail.Freight"
+                                               ng-blur="checkAndFormat('Freight')" />
+                                        <select class="form-control tq-unit" id="FreightPer" ng-model="FinancialQuotationDetail.FreightPer">
+                                            <option value="P">%</option>
+                                            <option value="A">Amount</option>
+                                        </select>
+                                    </div>
                                 </div>
 
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control text-end"
-                                           style="font-size:1.5rem; font-weight:bold;"
+                                <div class="tq-full tq-total">
+                                    <label>Total Price</label>
+                                    <input type="text" class="form-control"
                                            ng-value="calculateTotalPrice(FinancialQuotationDetail) | number:3"
-                                           readonly>
+                                           readonly />
                                 </div>
                             </div>
-
                         </div>
 
-
-
-
-                    </div>
-
-                    <!-- RIGHT SIDE -->
-                    <div class="col-lg-6">
-
-                        <!-- QUANTITY CARD -->
-                        <div class="card border p-3">
-                            <h4 class="mb-3 text-center"><strong>Delivery</strong></h4>
-                            <!-- your full Delivery content here (unchanged) -->
-                            <!-- Currency (UNCHANGED STRUCTURE) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Part Delivery</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-truck"></i>*@ Delivery</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label>Part Delivery</label>
                                     <select class="form-control" ng-model="FinancialQuotationDetail.PartDelivery">
                                         <option value="" style="display:none">--Select--</option>
                                         <option value="Y">Allowed</option>
                                         <option value="N">Not Allowed</option>
                                     </select>
                                 </div>
-                            </div>
-
-                            <!-- VAT -->
-                            <div class="row mb-3">
-
-                                <div class="col-lg-6"><label>Delivery Timeline<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control DatePicker"
-                                           id="DeliveryTimeline1"
-                                           ng-model="FinancialQuotationDetail.DeliveryTimeline"
-                                           ng-required="true">
+                                <div class="tq-field">
+                                    <label for="DeliveryTimeline1">Delivery Timeline<span class="req">*</span></label>
+                                    <div class="tq-date">
+                                        <input type="text" class="form-control DatePicker" id="DeliveryTimeline1" placeholder="DD/MM/YYYY"
+                                               ng-model="FinancialQuotationDetail.DeliveryTimeline"
+                                               ng-required="true" />
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
                                 </div>
-                            </div>
-
-
-                            <!-- Tax -->
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Manufacturer Part No.</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerPartNo"
-                                           required>
+                                <div class="tq-field">
+                                    <label>Manufacturer Part No.</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerPartNo" placeholder="Manufacturer Part No." required />
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Manufacturer Name</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerName"
-                                           required>
+                                <div class="tq-field">
+                                    <label>Manufacturer Name</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerName" placeholder="Manufacturer Name" required />
                                 </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-
-                                <div class="col-lg-6"><label>Manufacturer Site Address</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerSiteAddress" />
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- ADDITIONAL DETAILS -->
-                        <br />
-
-                        <h4 class="mb-2 text-center"
-                            ng-click="showOptional = !showOptional"
-                            style="cursor:pointer;color:darkblue">
-                            {{ showOptional ? '-Hide Additional Details' : '+Additional Details' }}
-                        </h4>
-
-                        @*<h4 class="mb-2 text-center"
-                                ng-click="toggleOptional()"
-                                style="cursor:pointer;color:darkblue">
-                                {{ showOptional ? '- Hide Additional Details' : '+ Additional Details' }}
-                            </h4>*@
-
-                        <div class="card border p-3"
-                             ng-show="showOptional">
-                            <!-- your full Additional Details content here (unchanged) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Order Handling Charges</label></div>
-                                <div class="col-lg-6" style="padding-left: 0px; padding-right: 5px;"><input type="number" id="OrderHandlingCharges" class="form-control" ng-model="FinancialQuotationDetail.OrderHandlingCharges" ng-blur="checkAndFormat('OrderHandlingCharges')" /></div>
-
-
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Packing Charges</label></div>
-                                <div class="col-lg-6" style="padding-left: 0px; padding-right: 5px;"><input type="number" class="form-control" id="PackingCharges" ng-model="FinancialQuotationDetail.PackingCharges" ng-blur="checkAndFormat('PackingCharges')" /></div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Sundry Charges</label></div>
-                                <div class="col-lg-6" style="padding-left: 0px; padding-right: 5px;"><input type="number" class="form-control" id="SundryCharges" ng-model="FinancialQuotationDetail.SundryCharges" ng-blur="checkAndFormat('SundryCharges')" /></div>
-
-
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Pack Size</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.PackSize">
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Warranty</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.Warranty">
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Servicing</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Servicing">
-                                        <option value="" style="display:none">--Select--</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="N">No</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Subcontractor</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Subcontractor"
-                                            ng-init="FinancialQuotationDetail.Subcontractor = 'No'">
-                                        <option value="Yes">Yes</option>
-                                        <option value="No">No</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="row mb-3"
-                                 ng-if="FinancialQuotationDetail.Subcontractor === 'Yes'">
-                                <div class="col-lg-6"></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.SubcontractorDetails"
-                                           placeholder="Enter subcontractor details">
-                                </div>
-                            </div>
-
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Penalty Clause</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.PenaltyClause">
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Installation</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.Installation">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Inland Transportation</label></div>
-                                <div class="col-lg-6" style="padding-left: 0px; padding-right: 5px;"><input type="text" class="form-control" ng-model="FinancialQuotationDetail.InlandTransportation" /></div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Returnable Item:</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.ReturnableItem">
-                                        <option value="" style="display:none">--Select--</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="N">No</option>
-                                    </select>
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Remarks</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <textarea rows="2"
-                                              class="form-control"
-                                              style="resize: vertical;"
-                                              ng-model="FinancialQuotationDetail.Remarks">
-</textarea>
+                                <div class="tq-field">
+                                    <label>Manufacturer Site Address</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerSiteAddress" placeholder="Site Address" />
                                 </div>
                             </div>
                         </div>
 
+                        <div class="tq-acc">
+                            <button type="button" class="tq-acc-toggle" ng-click="showOptional = !showOptional">
+                                <span>Additional Details</span>
+                                <i class="fa fa-chevron-down" ng-class="{'is-open': showOptional}"></i>
+                            </button>
+                            <div class="tq-acc-body" ng-show="showOptional">
+                                <div class="tq-extra-grid">
+                                    <div class="tq-extra-item">
+                                        <label for="OrderHandlingCharges">Order Handling Charges</label>
+                                        <input type="number" id="OrderHandlingCharges" class="form-control" placeholder="0.00"
+                                               ng-model="FinancialQuotationDetail.OrderHandlingCharges"
+                                               ng-blur="checkAndFormat('OrderHandlingCharges')" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label for="PackingCharges">Packing Charges</label>
+                                        <input type="number" id="PackingCharges" class="form-control" placeholder="0.00"
+                                               ng-model="FinancialQuotationDetail.PackingCharges"
+                                               ng-blur="checkAndFormat('PackingCharges')" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label for="SundryCharges">Sundry Charges</label>
+                                        <input type="number" id="SundryCharges" class="form-control" placeholder="0.00"
+                                               ng-model="FinancialQuotationDetail.SundryCharges"
+                                               ng-blur="checkAndFormat('SundryCharges')" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Pack Size</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.PackSize" placeholder="Pack Size" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Warranty</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.Warranty" placeholder="Warranty" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Servicing</label>
+                                        <select class="form-control" ng-model="FinancialQuotationDetail.Servicing">
+                                            <option value="" style="display:none">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Subcontractor</label>
+                                        <select class="form-control"
+                                                ng-model="FinancialQuotationDetail.Subcontractor"
+                                                ng-init="FinancialQuotationDetail.Subcontractor = 'No'">
+                                            <option value="Yes">Yes</option>
+                                            <option value="No">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item" ng-if="FinancialQuotationDetail.Subcontractor === 'Yes'">
+                                        <label>Subcontractor Details</label>
+                                        <input type="text" class="form-control"
+                                               ng-model="FinancialQuotationDetail.SubcontractorDetails"
+                                               placeholder="Enter subcontractor details" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Penalty Clause</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.PenaltyClause" placeholder="Penalty Clause" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Installation</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.Installation" placeholder="Installation" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Inland Transportation</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.InlandTransportation" placeholder="Inland Transportation" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Returnable Item</label>
+                                        <select class="form-control" ng-model="FinancialQuotationDetail.ReturnableItem">
+                                            <option value="" style="display:none">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Remarks</label>
+                                        <textarea rows="2" class="form-control" ng-model="FinancialQuotationDetail.Remarks" placeholder="Remarks"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
+                    <div class="tq-savebar tq-actions">
+                        <button type="button" id="btnSubmit1" ng-if="MaterialInvitation.FinanQuotationItemID!='' && lowestshowstatus == 1" ng-click="Update()" class="tq-btn-save"><i class="fa fa-floppy-o"></i> Update Quotation</button>
+                        <button type="button" id="btnSubmit" ng-if="MaterialInvitation.FinanQuotationItemID=='' && lowestshowstatus == 1" ng-click="Post()" class="tq-btn-save"><i class="fa fa-floppy-o"></i> Save Quotation</button>
+                    </div>
                 </div>
 
-            </div>
+                <!-- ============ p === 2  :  DOMESTIC ============ -->
+                <div class="tq-panel" ng-show="p===2">
+                    <div class="readonly-section" ng-class="{'readonly-mode': lowestshowstatus == 0}">
 
-            <br />
-            <div class="btn-group pull-right" style=" margin-right: 5px;">
-                <button type="submit" id="btnSubmit1" ng-if="MaterialInvitation.FinanQuotationItemID!='' && lowestshowstatus == 1" ng-click=" Update()" class="btn btn-primary btn-flat">Update Quotation</button>
-                <button type="submit" id="btnSubmit" ng-if="MaterialInvitation.FinanQuotationItemID==''  && lowestshowstatus == 1" ng-click=" Post()" class="btn btn-primary btn-flat">Save Quotation</button>
-            </div>
-
-
-        </div>
-
-        <div class="row" ng-show="p===2" style="padding:11px; border-radius:10px; border:2px solid #b7ced5; background:#f8f9fa;">
-
-
-            <!-- ================= CORE (MANDATORY) ================= -->
-            <!-- Currency -->
-
-
-
-            <div class="readonly-section"
-                 ng-class="{'readonly-mode': lowestshowstatus == 0}">
-
-
-                <div class="row mt-3 gx-3 gy-0">
-
-                    <!-- LEFT SIDE -->
-
-
-
-
-
-
-                    <div class="col-lg-6">
-                        <!-- PRICE CARD -->
-
-                        <div class="card border p-3 mb-3">
-                            <h4 class="mb-3 text-center"><strong>Quantity</strong></h4>
-                            <!-- your full Quantity content here (unchanged) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Quotation Qty<span class="text-danger">*</span></label></div>
-
-                                <div class="col-lg-4" style="padding-right:0px;padding-left:0px;">
-                                    <input type="text"
-                                           class="form-control text-right"
-                                           ng-model="FinancialQuotationDetail.QuotationQty"
-                                           three-decimals>
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-cubes">*@</i> Quantity</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label>Quotation Qty<span class="req">*</span></label>
+                                    <div class="tq-pair">
+                                        <input type="text" class="form-control text-right"
+                                               ng-model="FinancialQuotationDetail.QuotationQty"
+                                               three-decimals />
+                                        <select class="form-control tq-unit"
+                                                ng-model="FinancialQuotationDetail.QuotationQtyUnit"
+                                                ng-change="syncPriceUnit()"
+                                                ng-required="true"
+                                                ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
+                                            <option value="" style="display:none">---</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="col-lg-2" style="padding-left: 0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.QuotationQtyUnit"
-                                            ng-change="syncPriceUnit()"
-                                            ng-required="true"
-                                            ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
-                                        <option value="" style="display:none">---</option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label for="QuotationValidity">Quotation Validity<span class="req">*</span></label>
+                                    <div class="tq-date">
+                                        <input type="text" class="form-control DatePicker" id="QuotationValidity" placeholder="DD/MM/YYYY"
+                                               ng-model="FinancialQuotationDetail.QuotationValidity"
+                                               ng-required="true" />
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Quotation Validity<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control DatePicker"
-                                           id="QuotationValidity"
-                                           ng-model="FinancialQuotationDetail.QuotationValidity"
-                                           ng-required="true">
+                                <div class="tq-field">
+                                    <label for="QtyTolerance1">Qty Tolerance (%)</label>
+                                    <input type="number" class="form-control" id="QtyTolerance1" min="0" placeholder="0"
+                                           ng-model="FinancialQuotationDetail.QtyTolerance"
+                                           ng-blur="checkAndFormat('QtyTolerance1')" />
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Qty Tolerance (%)</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="number" class="form-control"
-                                           id="QtyTolerance1"
-                                           ng-model="FinancialQuotationDetail.QtyTolerance" min="0"
-                                           ng-blur="checkAndFormat('QtyTolerance1')">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Minimum Order Qty (MOQ)</label></div>
-                                <div class="col-lg-4" style="padding-left:0px;padding-right:0px;">
-                                    <input type="text" class="form-control text-right" ng-model="FinancialQuotationDetail.MinimumOrderQty"
-                                           three-decimals
-                                           onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 46">
-                                </div>
-
-                                <div class="col-lg-2" style="padding-left: 0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.QuotationQtyUnit"
-                                            ng-disabled="true"
-                                            ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
-                                        <option value="" style="display:none">---</option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label>Minimum Order Qty (MOQ)</label>
+                                    <div class="tq-pair">
+                                        <input type="text" class="form-control text-right"
+                                               ng-model="FinancialQuotationDetail.MinimumOrderQty"
+                                               three-decimals
+                                               onkeypress="return (event.charCode >= 48 && event.charCode <= 57) || event.charCode == 46" />
+                                        <select class="form-control tq-unit"
+                                                ng-model="FinancialQuotationDetail.QuotationQtyUnit"
+                                                ng-disabled="true"
+                                                ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
+                                            <option value="" style="display:none">---</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-
-
-
-                        <div class="card border p-3">
-                            <h4 class="mb-3 text-center"><strong>Price</strong></h4>
-                            <!-- Currency (UNCHANGED STRUCTURE) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6">
-                                    <label>
-                                        Currency<span class="text-danger">*</span>
-                                    </label>
-                                </div>
-
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select id="Currency"
-                                            class="form-control"
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-money"></i>*@ Price</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label for="Currency">Currency<span class="req">*</span></label>
+                                    <select id="Currency" class="form-control"
                                             ng-model="FinancialQuotationDetail.Currency"
-                                            ng-options="ItemTypes as ItemTypes.MasterDataValue
-                 for ItemTypes in ItemTypeList
-                 track by ItemTypes.MasterDataValue"
+                                            ng-options="ItemTypes as ItemTypes.MasterDataValue for ItemTypes in ItemTypeList track by ItemTypes.MasterDataValue"
                                             ng-required="true"
-                                            ng-disabled="true"
-                                            style="height: 26px; font-size:smaller">
-
-                                        <option value="" selected style="display:none">
-                                            -- Select One --
-                                        </option>
+                                            ng-disabled="true">
+                                        <option value="" selected style="display:none">-- Select One --</option>
                                     </select>
                                 </div>
-                            </div>
+                                <div class="tq-field">
+                                    <label>VAT<span class="req">*</span></label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.VAT" ng-required="true">
+                                        <option value="">--Select--</option>
+                                        <option value="Included">Included</option>
+                                        <option value="Excluded">Excluded</option>
+                                    </select>
+                                </div>
 
-
-                            <!-- Price Per Unit -->
-                            <br />
-                            <div class="row mb-3">
-
-                                <div class="row" style="padding: 3px; border-radius: 5px;margin:2px; border: 2px solid #b7ced5; background: #f8f9fa;margin-left:2%;">
-
-                                    <!-- Price -->
-                                    <div class="col-lg-5 text-center">
-                                        <label class="d-block text-center">
-                                            Price <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="number"
-                                               class="form-control text-end"
-                                               id="price1"
-                                               placeholder="0.00"
+                                <div class="tq-full tq-trio">
+                                    <div class="tq-field">
+                                        <label for="price1">Price<span class="req">*</span></label>
+                                        <input type="number" class="form-control text-right" id="price1" placeholder="0.00"
                                                ng-model="FinancialQuotationDetail.Price"
-                                               ng-blur="checkAndFormat('price1')">
+                                               ng-blur="checkAndFormat('price1')" />
                                     </div>
-
-                                    <div class="col-lg-3 text-center">
-                                        <label class="d-block text-center">
-                                            Per <span class="text-danger">*</span>
-                                        </label>
-                                        <input type="number"
-                                               class="form-control text-end"
+                                    <div class="tq-field">
+                                        <label>Per<span class="req">*</span></label>
+                                        <input type="number" class="form-control text-right"
                                                ng-model="FinancialQuotationDetail.Per"
-                                               ng-init="FinancialQuotationDetail.Per=1">
+                                               ng-init="FinancialQuotationDetail.Per=1" />
                                     </div>
-
-                                    <div class="col-lg-4 text-center">
-                                        <label class="d-block text-center">
-                                            Unit <span class="text-danger">*</span>
-                                        </label>
+                                    <div class="tq-field">
+                                        <label>Unit<span class="req">*</span></label>
                                         <select class="form-control"
                                                 ng-disabled="true"
                                                 ng-model="FinancialQuotationDetail.PriceUnit"
@@ -986,442 +1559,195 @@
                                             <option value="" style="display:none">---</option>
                                         </select>
                                     </div>
-
-
                                 </div>
-                            </div>
 
-                            <br />
-                            <!-- VAT -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>VAT<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.VAT"
-                                            ng-required="true">
+                                <div class="tq-field">
+                                    <label>Taxes (If Applicable)</label>
+                                    <select class="form-control" ng-model="FinancialQuotationDetail.Tax">
                                         <option value="">--Select--</option>
                                         <option value="Included">Included</option>
                                         <option value="Excluded">Excluded</option>
                                     </select>
                                 </div>
-                            </div>
-
-
-                            <!-- Tax -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Taxes(If Applicable)</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Tax">
-                                        <option value="">--Select--</option>
-                                        <option value="Included">Included</option>
-                                        <option value="Excluded">Excluded</option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label for="Discount1">Discount</label>
+                                    <div class="tq-pair">
+                                        <input type="number" class="form-control" id="Discount1" placeholder="Enter discount"
+                                               ng-model="FinancialQuotationDetail.Discount"
+                                               ng-blur="checkAndFormat('Discount1')" />
+                                        <select class="form-control tq-unit" ng-model="FinancialQuotationDetail.DiscountPer">
+                                            <option value="P">%</option>
+                                            <option value="A">Amount</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Discount</label></div>
-                                @*<div class="col-lg-3"><input type="number" class="form-control" ng-model="FinancialQuotationDetail.Discount"></div>*@
-
-                                <div class="col-lg-3" style="padding-right:0px;padding-left:0px;">
-
-                                    <input type="number" class="form-control" ng-model="FinancialQuotationDetail.Discount" id="Discount1" placeholder="Enter discount"
-                                           ng-blur="checkAndFormat('Discount1')">
-                                </div>
-                                <div class="col-lg-3" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control" ng-model="FinancialQuotationDetail.DiscountPer">
-                                        <option value="P">%</option>
-                                        <option value="A">Amount</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Payment Terms</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.PaymentTerms"
-                                           required>
-                                </div>
-                            </div>
-
-
-                            <br />
-                            <div class="row mb-3">
-                                <div class="col-lg-6">
-                                    <h4><strong>Total Price</strong></h4>
+                                <div class="tq-field">
+                                    <label>Payment Terms</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.PaymentTerms" placeholder="Payment Terms" required />
                                 </div>
 
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control text-end"
-                                           style="font-size:1.5rem; font-weight:bold;"
+                                <div class="tq-full tq-total">
+                                    <label>Total Price</label>
+                                    <input type="text" class="form-control"
                                            ng-value="calculateTotalPrice(FinancialQuotationDetail) | number:3"
-                                           readonly>
+                                           readonly />
                                 </div>
                             </div>
                         </div>
 
-                        <br />
-
-
-                    </div>
-
-                    <!-- RIGHT SIDE -->
-                    <div class="col-lg-6">
-
-                        <!-- QUANTITY CARD -->
-
-                        <div class="card border p-3">
-                            <h4 class="mb-3 text-center"><strong>Delivery</strong></h4>
-                            <!-- your full Delivery content here (unchanged) -->
-                            <!-- Currency (UNCHANGED STRUCTURE) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Part Delivery</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
+                        <div class="tq-sec">
+                            <h4 class="tq-sec-title">@*<i class="fa fa-truck"></i>*@ Delivery</h4>
+                            <div class="tq-grid">
+                                <div class="tq-field">
+                                    <label>Part Delivery</label>
                                     <select class="form-control" ng-model="FinancialQuotationDetail.PartDelivery">
                                         <option value="" style="display:none">--Select--</option>
                                         <option value="Y">Allowed</option>
                                         <option value="N">Not Allowed</option>
                                     </select>
                                 </div>
-                            </div>
-
-                            <!-- VAT -->
-                            <div class="row mb-3">
-
-                                <div class="col-lg-6"><label>Delivery Timeline<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control DatePicker"
-                                           id="DeliveryTimeline"
-                                           ng-model="FinancialQuotationDetail.DeliveryTimeline"
-                                           ng-required="true">
+                                <div class="tq-field">
+                                    <label for="DeliveryTimeline">Delivery Timeline<span class="req">*</span></label>
+                                    <div class="tq-date">
+                                        <input type="text" class="form-control DatePicker" id="DeliveryTimeline" placeholder="DD/MM/YYYY"
+                                               ng-model="FinancialQuotationDetail.DeliveryTimeline"
+                                               ng-required="true" />
+                                        <i class="fa fa-calendar"></i>
+                                    </div>
                                 </div>
-                            </div>
-
-
-                            <!-- Tax -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Delivery Location<span class="text-danger">*</span></label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           id="DeliveryLocation"
+                                <div class="tq-field">
+                                    <label for="DeliveryLocation">Delivery Location<span class="req">*</span></label>
+                                    <input type="text" class="form-control" id="DeliveryLocation"
                                            ng-model="FinancialQuotationDetail.DeliveryLocation"
-                                           ng-readonly="true">
+                                           ng-readonly="true" />
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Delivery Charge</label></div>
-                                <div class="col-lg-3" style="padding-right:0px; padding-left:0px;">
-                                    <input type="number" class="form-control" id="DeliveryCharge1" ng-model="FinancialQuotationDetail.DeliveryCharge"
-                                           ng-blur="checkAndFormat('DeliveryCharge1')">
+                                <div class="tq-field">
+                                    <label for="DeliveryCharge1">Delivery Charge</label>
+                                    <div class="tq-pair">
+                                        <input type="number" class="form-control" id="DeliveryCharge1" placeholder="0.00"
+                                               ng-model="FinancialQuotationDetail.DeliveryCharge"
+                                               ng-blur="checkAndFormat('DeliveryCharge1')" />
+                                        <select class="form-control tq-unit" ng-model="FinancialQuotationDetail.DeliveryPer">
+                                            <option value="P">%</option>
+                                            <option value="A">Amount</option>
+                                        </select>
+                                    </div>
                                 </div>
-                                <div class="col-lg-3" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control" ng-model="FinancialQuotationDetail.DeliveryPer">
-                                        <option value="P">%</option>
-                                        <option value="A">Amount</option>
-                                    </select>
+                                <div class="tq-field">
+                                    <label>Manufacturer Name</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerName" placeholder="Manufacturer Name" required />
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Manufacturer Name</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerName"
-                                           required>
+                                <div class="tq-field">
+                                    <label>Manufacturer Part No.</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerPartNo" placeholder="Manufacturer Part No." required />
                                 </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Manufacturer Part No.</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerPartNo"
-                                           required>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-
-                                <div class="col-lg-6"><label>Manufacturer Site Address</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.ManufacturerSiteAddress" />
-                                </div>
-                            </div>
-
-                        </div>
-
-
-                        <!-- ADDITIONAL DETAILS -->
-                        <br />
-
-                        <h4 class="mb-2 text-center"
-                            ng-click="showOptional = !showOptional"
-                            style="cursor:pointer;color:darkblue">
-                            {{ showOptional ? '-Hide Additional Details' : '+Additional Details' }}
-                        </h4>
-
-                        <div class="card border p-3"
-                             ng-show="showOptional">
-                            <!-- your full Additional Details content here (unchanged) -->
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Pack Size</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.PackSize">
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Warranty</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.Warranty">
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Servicing</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Servicing">
-                                        <option value="" style="display:none">--Select--</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="N">No</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Subcontractor</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.Subcontractor"
-                                            ng-init="FinancialQuotationDetail.Subcontractor = 'No'">
-                                        <option value="Yes">Yes</option>
-                                        <option value="No">No</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="row mb-3"
-                                 ng-if="FinancialQuotationDetail.Subcontractor === 'Yes'">
-                                <div class="col-lg-6"></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text"
-                                           class="form-control"
-                                           ng-model="FinancialQuotationDetail.SubcontractorDetails"
-                                           placeholder="Enter subcontractor details">
-                                </div>
-                            </div>
-
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Penalty Clause</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.PenaltyClause">
-                                </div>
-                            </div>
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Installation</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.Installation">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Key Customer List</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <input type="text" class="form-control"
-                                           ng-model="FinancialQuotationDetail.KeyCustomerList">
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Returnable Item:</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <select class="form-control"
-                                            ng-model="FinancialQuotationDetail.ReturnableItem">
-                                        <option value="" style="display:none">--Select--</option>
-                                        <option value="Y">Yes</option>
-                                        <option value="N">No</option>
-                                    </select>
-                                </div>
-                            </div>
-
-
-                            <div class="row mb-3">
-                                <div class="col-lg-6"><label>Remarks</label></div>
-                                <div class="col-lg-6" style="padding-left:0px;padding-right:5px;">
-                                    <textarea rows="2"
-                                              class="form-control"
-                                              style="resize: vertical;"
-                                              ng-model="FinancialQuotationDetail.Remarks">
-</textarea>
+                                <div class="tq-field">
+                                    <label>Manufacturer Site Address</label>
+                                    <input type="text" class="form-control" ng-model="FinancialQuotationDetail.ManufacturerSiteAddress" placeholder="Site Address" />
                                 </div>
                             </div>
                         </div>
 
+                        <div class="tq-acc">
+                            <button type="button" class="tq-acc-toggle" ng-click="showOptional = !showOptional">
+                                <span>Additional Details</span>
+                                <i class="fa fa-chevron-down" ng-class="{'is-open': showOptional}"></i>
+                            </button>
+                            <div class="tq-acc-body" ng-show="showOptional">
+                                <div class="tq-extra-grid">
+                                    <div class="tq-extra-item">
+                                        <label>Pack Size</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.PackSize" placeholder="Pack Size" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Warranty</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.Warranty" placeholder="Warranty" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Servicing</label>
+                                        <select class="form-control" ng-model="FinancialQuotationDetail.Servicing">
+                                            <option value="" style="display:none">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Subcontractor</label>
+                                        <select class="form-control"
+                                                ng-model="FinancialQuotationDetail.Subcontractor"
+                                                ng-init="FinancialQuotationDetail.Subcontractor = 'No'">
+                                            <option value="Yes">Yes</option>
+                                            <option value="No">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item" ng-if="FinancialQuotationDetail.Subcontractor === 'Yes'">
+                                        <label>Subcontractor Details</label>
+                                        <input type="text" class="form-control"
+                                               ng-model="FinancialQuotationDetail.SubcontractorDetails"
+                                               placeholder="Enter subcontractor details" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Penalty Clause</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.PenaltyClause" placeholder="Penalty Clause" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Installation</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.Installation" placeholder="Installation" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Key Customer List</label>
+                                        <input type="text" class="form-control" ng-model="FinancialQuotationDetail.KeyCustomerList" placeholder="Key Customer List" />
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Returnable Item</label>
+                                        <select class="form-control" ng-model="FinancialQuotationDetail.ReturnableItem">
+                                            <option value="" style="display:none">--Select--</option>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="tq-extra-item">
+                                        <label>Remarks</label>
+                                        <textarea rows="2" class="form-control" ng-model="FinancialQuotationDetail.Remarks" placeholder="Remarks"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
+                    <div class="tq-savebar tq-actions">
+                        <button type="button" id="btnSubmit1" ng-if="MaterialInvitation.FinanQuotationItemID!='' && lowestshowstatus == 1" ng-click="Update()" class="tq-btn-save"><i class="fa fa-floppy-o"></i> Update Quotation</button>
+                        <button type="button" id="btnSubmit" ng-if="MaterialInvitation.FinanQuotationItemID=='' && lowestshowstatus == 1" ng-click="Post()" class="tq-btn-save"><i class="fa fa-floppy-o"></i> Save Quotation</button>
+                    </div>
+                </div>
+
+                <!-- ============ ATTACH DOCUMENTS ============ -->
+                <div class="tq-attach" ng-show="lowestshowstatus == 1 || IsDownload || MaterialInvitation.SampleDocumentID">
+                    <div class="tq-card-head" style="margin-top:8px;border-radius:10px;">
+                        <i class="fa fa-paperclip"></i>
+                        <span>Attach Documents</span>
+                    </div>
+                    <div class="tq-attach-row" style="padding-top:12px;">
+                        <input type="file" id="FileUpload1" name="FileUpload1" ng-show="lowestshowstatus == 1" />
+                        <div class="tq-doc-actions" ng-show="IsDownload">
+                            <span class="tq-file-name">{{MaterialInvitation.SampleDocumentID + "." + FileExtension}}</span>
+                            <button type="button" class="tq-link" ng-click="openFileViewer(MaterialInvitation.SampleDocumentID, FileExtension)">
+                                <i class="fa fa-eye"></i> View & Download
+                            </button>
+                            <button type="button" class="tq-link tq-link-danger" ng-if="lowestshowstatus == 1" ng-click="deleteAttachedDocument()">
+                                <i class="fa fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
             </div>
-
-            <br />
-            <div class="btn-group pull-right" style=" margin-right: 5px;">
-                <button type="submit" id="btnSubmit1" ng-if="MaterialInvitation.FinanQuotationItemID!='' && lowestshowstatus==1" ng-click=" Update()" class="btn btn-primary btn-flat">Update Quotation</button>
-                <button type="submit" id="btnSubmit" ng-if="MaterialInvitation.FinanQuotationItemID=='' && lowestshowstatus==1" ng-click=" Post()" class="btn btn-primary btn-flat">Save Quotation</button>
-            </div>
-
-        </div>
-
-
-
-
-
+        </section>
 
     </div>
 
 
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="row">
-                <!-- /.col -->
-                <div class="col-md-10">
-
-                    <div class="box-header with-border" ng-show="lowestshowstatus == 1 || MaterialInvitation.SampleDocumentID">
-                        <h4 class="box-title">Attach Documents:</h4>
-                    </div>
-                    <div class="box-body no-padding">
-                        <div class="row">
-                        </div>
-                        <div class="row" @*ng-show="isMobile"*@>
-                            <div class="col-lg-6" ng-show="lowestshowstatus == 1">
-
-                                <input type="file" id="FileUpload1" name="FileUpload1"  />
-                            </div>
-
-                            <div class="col-lg-6" style="margin-bottom:10px" ng-show="IsDownload">
-                                <div style="float:right;display:flex;align-items:center;gap:10px">
-                                    <div style="font-weight:bold">Existing Document:</div>
-                                    <span>{{MaterialInvitation.SampleDocumentID + "." + FileExtension}}</span>
-                                    <button class="btn btn-sm btn-primary"
-                                            ng-click="openFileViewer(MaterialInvitation.SampleDocumentID, FileExtension)">
-                                        View & Download
-                                    </button>
-
-                                    <button class="btn btn-sm btn-danger"
-                                            ng-if="lowestshowstatus == 1"
-                                            ng-click="deleteAttachedDocument()"
-                                            style="margin-left:5px;">
-                                        <i class="fa fa-trash"></i> Delete
-                                    </button>
-
-                                    @*<a class="btn btn-sm btn-warning"
-           ng-href="/VendorSelectionModule/TechnicalQuotation/DownloadDocument?documentID={{MaterialInvitation.SampleDocumentID}}&Ext={{FileExtension}}">
-            Download
-        </a>*@
-                                </div>
-                            </div>
-
-
-
-                        </div>
-
-                    </div>
-                    <!-- /.box-body -->
-                    <!-- /. box -->
-                </div>
-                <!-- /.col -->
-
-
-
-            </div>
-            <!-- /.row -->
-        </div>
-    </div>
-
-
-
-    <br />
-
-
-
-
-    <div id="FileViewerModal" class="modal fade">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-
-                <div class="modal-header">
-                    <button type="button" class="close"
-                            data-dismiss="modal"
-                            ng-click="closeFileViewer()">
-                        ×
-                    </button>
-                    <h4 class="modal-title">{{ViewerFileName}}</h4>
-                </div>
-
-                <div class="modal-body" style="min-height:500px">
-
-                    <!-- PDF -->
-                    <div ng-if="ViewerType === 'pdf'">
-                        <iframe ng-src="{{ViewerUrl | trustAsResourceUrl}}"
-                                width="100%" height="600px" style="border:none">
-                        </iframe>
-                    </div>
-
-                    <!-- Image -->
-                    <div ng-if="ViewerType === 'image'" style="text-align:center">
-                        <img ng-src="{{ViewerUrl | trustAsResourceUrl}}"
-                             style="max-width:100%;max-height:600px" />
-                    </div>
-
-                    <!-- Video -->
-                    <div ng-if="ViewerType === 'video'">
-                        <video controls style="width:100%"
-                               ng-src="{{ViewerUrl | trustAsResourceUrl}}">
-                        </video>
-                    </div>
-
-                    <!-- Audio -->
-                    <div ng-if="ViewerType === 'audio'" style="padding:40px 0;text-align:center">
-                        <audio controls ng-src="{{ViewerUrl | trustAsResourceUrl}}"></audio>
-                    </div>
-
-                    <!-- Unsupported — download only -->
-                    <div ng-if="ViewerType === 'download'"
-                         style="padding:60px 0;text-align:center">
-                        <p>This file type cannot be previewed in the browser.</p>
-                        <a class="btn btn-warning" ng-href="{{ViewerUrl}}">Download {{ViewerFileName}}</a>
-                    </div>
-
-                </div>
-
-                <div class="modal-footer">
-                    <a class="btn btn-warning" ng-href="{{ViewerUrl}}">Download</a>
-                    <button class="btn btn-default" data-dismiss="modal"
-                            ng-click="closeFileViewer()">
-                        Close
-                    </button>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-
+    <!-- ===================== MODALS ===================== -->
     <div id="InvitationModal" class="modal fade">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -1437,7 +1763,6 @@
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center;">RFQ No</th>
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center;">RFQ Date</th>
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center;">RFQ Deadline</th>
-
                                 <th class="col-lg-1 col-md-1 col-sm-1" style="text-align:center;">Action</th>
                             </tr>
                             <tr>
@@ -1445,17 +1770,12 @@
                                 <th>
                                     <input st-search="Invitation_Number" placeholder="RFQ No" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" />
                                 </th>
-
                                 <th>
                                     <input st-search="RFQDate" placeholder="RFQ Date" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" />
                                 </th>
-
-
-                                <th> <input st-search="RFQDeadline" placeholder="RFQ Deadline" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
+                                <th><input st-search="RFQDeadline" placeholder="RFQ Deadline" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
                                 <th></th>
-
                             </tr>
-
                         </thead>
                         <tbody>
                             <tr ng-repeat="row in InvitationDisplayedCollection">
@@ -1463,8 +1783,6 @@
                                 <td class="" style="text-align:center;">{{row.Invitation_Number}}</td>
                                 <td class="" style="text-align:center;">{{row.RFQDate}}</td>
                                 <td class="" style="text-align:center;">{{row.RFQDeadline}}</td>
-
-
                                 <td class="text-center">
                                     <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleInvitationSelect(row.Invitation_Number,row.RFQDeadline)">Select</a>
                                 </td>
@@ -1475,7 +1793,6 @@
                                 <td colspan="9" class="text-center"><div st-pagination="" st-items-by-page="itemsByPage" st-displayed-pages="10"></div></td>
                             </tr>
                         </tfoot>
-
                     </table>
                 </div>
                 <div class="modal-footer">
@@ -1502,8 +1819,6 @@
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center">RFQ No</th>
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center">RFQ Date</th>
                                 <th class="col-lg-2 col-md-2 col-sm-2" style="text-align:center">RFQ Deadline</th>
-
-
                                 <th class="col-lg-1 col-md-1 col-sm-1" style="text-align:center">Action</th>
                             </tr>
                             <tr>
@@ -1511,23 +1826,16 @@
                                 <th>
                                     <input st-search="quotationNo" placeholder="Quotation No" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" />
                                 </th>
-
                                 <th>
                                     <input st-search="QuotationDate" placeholder="Quotation Date" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" />
                                 </th>
-
-
-                                <th> <input st-search="InvitationNumber" placeholder="RFQ No" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
+                                <th><input st-search="InvitationNumber" placeholder="RFQ No" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
                                 <th>
                                     <input st-search="RFQDate" placeholder="RFQ Date" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" />
                                 </th>
-
-
-                                <th> <input st-search="RFQDeadline" placeholder="RFQ Deadline" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
+                                <th><input st-search="RFQDeadline" placeholder="RFQ Deadline" class="input-sm form-control" type="search" style="text-align:center;" data-ng-disabled="" /></th>
                                 <th></th>
-
                             </tr>
-
                         </thead>
                         <tbody>
                             <tr ng-repeat="row in GridDisplayCollectionQuotation">
@@ -1537,8 +1845,6 @@
                                 <td class="text-center">{{row.InvitationNumber}}</td>
                                 <td class="text-center">{{row.RFQDate}}</td>
                                 <td class="text-center">{{row.RFQDeadline}}</td>
-
-
                                 <td class="text-center">
                                     <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleQuotationSelect(row.InvitationNumber,row.quotationNo,row.RFQDeadline)">Select</a>
                                 </td>
@@ -1549,7 +1855,6 @@
                                 <td colspan="9" class="text-center"><div st-pagination="" st-items-by-page="itemsByPage" st-displayed-pages="10"></div></td>
                             </tr>
                         </tfoot>
-
                     </table>
                 </div>
                 <div class="modal-footer">
@@ -1559,47 +1864,7 @@
     </div>
 
 
-
-
-
-
-
-   
-    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
-        <div class="modal-dialog modal-sm">
-            <div class="modal-content">
-
-                <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title">Confirm Delete</h5>
-                </div>
-
-                <div class="modal-body text-center">
-                    Are you sure you want to delete this item?
-                </div>
-
-                <div class="modal-footer">
-                    <button class="btn btn-secondary"
-                            ng-click="cancelDelete()">
-                        Cancel
-                    </button>
-
-                    <button class="btn btn-danger"
-                            ng-click="confirmDelete()">
-                        Delete
-                    </button>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-
-
-
-    <!--
-      Replaces the two separate single-document "Details" buttons with one that
-      opens this combined modal showing everything at once.
-    -->
+    <!-- Combined documents modal (Overall + Material documents) -->
     <div id="AllDocumentsViewModal" class="modal fade" tabindex="-1">
         <div class="modal-dialog modal-lg" style="width:70%">
             <div class="modal-content">
@@ -1619,7 +1884,6 @@
                             <thead>
                                 <tr style="background:#f4f4f4;">
                                     <th>File Name</th>
-                                    @*<th style="width:100px;text-align:center;">Ext</th>*@
                                     <th style="width:220px;text-align:center;">Actions</th>
                                 </tr>
                             </thead>
@@ -1629,9 +1893,6 @@
                                         <i class="fa fa-file-text-o" style="margin-right:8px;color:#3c8dbc;"></i>
                                         {{doc.fileName}}
                                     </td>
-                                    @*<td style="text-align:center;vertical-align:middle;">
-                                        <span class="label label-info">{{doc.fileExtension}}</span>
-                                    </td>*@
                                     <td style="text-align:center;vertical-align:middle;">
                                         <button class="btn btn-primary btn-sm" ng-if="doc.canView"
                                                 ng-click="ViewDocumentFile(doc)">
@@ -1653,9 +1914,6 @@
             </div>
         </div>
     </div>
-
-
-
 
 
     <div id="DocumentPreviewModal" class="modal fade" tabindex="-1">
@@ -1697,18 +1955,38 @@
                     </a>
                     <button class="btn btn-default" data-dismiss="modal">Close</button>
                 </div>
-
             </div>
         </div>
     </div>
 
 
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
 
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Confirm Delete</h5>
+                </div>
 
+                <div class="modal-body text-center">
+                    Are you sure you want to delete this item?
+                </div>
 
+                <div class="modal-footer">
+                    <button class="btn btn-secondary"
+                            ng-click="cancelDelete()">
+                        Cancel
+                    </button>
 
+                    <button class="btn btn-danger"
+                            ng-click="confirmDelete()">
+                        Delete
+                    </button>
+                </div>
 
-
+            </div>
+        </div>
+    </div>
 
 
     <div id="mydiv" ng-show="loading">
@@ -1716,21 +1994,10 @@
             <i class="fa fa-refresh fa-spin"></i>Loading...
         </div>
     </div>
+
 </div>
 
-
-
-
-
 <script type="text/javascript">
-
-
-
-
-
-
-
-
 
     app.directive('threeDecimals', function ($filter) {
         return {
@@ -2383,7 +2650,7 @@
 
 
 
-         /*   $scope.loading = true;*/ // intent to show loader
+            /*   $scope.loading = true;*/ // intent to show loader
 
             // 🔥 FORCE Angular to render BEFORE heavy work
             $timeout(function () {
@@ -2537,78 +2804,6 @@
                 });
             });
         };
-
-
-
-        //$scope.SaveDocumentAndSubmit = function () {
-        //    var fileUpload = $("#FileUpload1").get(0);
-        //    var files = fileUpload.files;
-        //    var validFiles = [];
-        //    var extensions = [];
-
-        //    angular.forEach(files, function (file) {
-        //        validFiles.push(file);
-        //        extensions.push(file.name.split('.').pop().toLowerCase());
-        //    });
-
-        //    if (validFiles.length === 0) {
-        //        $scope.loading = false;
-        //        toastr.error("There are no documents.");
-        //        return;
-        //    }
-
-        //    // Use exactly the extensions selected — no forced .pdf suffix
-        //    $scope.BillReceiveModel.Extensions = extensions.join(',');
-
-        //    $http.post('/VendorSelectionModule/FinancialQuotation/AddDocumentInfo', {
-        //        _modelDocumentsInfo: $scope.BillReceiveModel
-        //    }).then(function (response) {
-        //        if (response.data.ResponseCode !== "S201") return;
-
-        //        var doc = response.data.DistinctID[0];
-        //        $scope.FinancialQuotationDetail.SampleDocumentID = doc.BillReceiveID;
-
-        //        var uploadCount = 0;
-
-        //        angular.forEach(validFiles, function (file) {
-        //            var fileData = new FormData();
-        //            fileData.append('serverIP', doc.ServerIP);
-        //            fileData.append('ftpPort', doc.ServerPort);
-        //            fileData.append('ftpUserName', doc.FtpUserName);
-        //            fileData.append('ftpPassword', doc.FtpPassword);
-        //            fileData.append('serverURL', doc.FileServerUrl);
-        //            fileData.append('documentID', doc.DocumentID);
-        //            fileData.append('Ext', file.name.split('.').pop().toLowerCase());
-        //            fileData.append(file.name, file);
-
-        //            $.ajax({
-        //                url: '/VendorSelectionModule/FinancialQuotation/UploadOtherFiles',
-        //                type: "POST",
-        //                contentType: false,
-        //                processData: false,
-        //                data: fileData,
-        //                success: function () {
-        //                    uploadCount++;
-        //                    if (uploadCount === validFiles.length) {
-        //                        toastr.success("Files uploaded successfully");
-        //                        var $el = $('#FileUpload1');
-        //                        $el.wrap('<form>').closest('form').get(0).reset();
-        //                        $el.unwrap();
-        //                        $scope.submit();
-        //                        $scope.p = 0;
-        //                    }
-        //                },
-        //                error: function (err) {
-        //                    toastr.error("File upload failed");
-        //                    console.error('Upload error:', err);
-        //                }
-        //            });
-        //        });
-        //    }, function (error) {
-        //        console.error('Error sending document info', error);
-        //        toastr.error("Failed to save document information");
-        //    });
-        //};
 
 
 
@@ -3052,7 +3247,7 @@
                 console.log('DeliveryTimeline:', $scope.FinancialQuotationDetail.DeliveryTimeline);
                 console.log('FinancialQuotationDetail:', $scope.FinancialQuotationDetail);
 
-             
+
 
 
                 var hasUploadedFiles = $("#FileUpload1").get(0).files.length > 0;
@@ -3419,7 +3614,7 @@
 
 
 
-                p = 1;
+                $scope.p = 1; // was "p = 1;" (implicit global) — DetailItem already sets $scope.p = 1, so behaviour is unchanged
             }
 
 
@@ -3867,163 +4062,6 @@
         };
 
 
-        //$scope.submit = function () {
-
-
-        //    if ($scope.proposal === 'FINANCIAL') {
-        //        $http.post('/VendorSelectionModule/TechnicalQuotation/submitquotation',
-
-
-        //            {
-        //                InvId: $scope.BillReceiveModel.InvitationID,
-        //                VendorID: $scope.BillReceiveModel.VendorID,
-        //                InvitationNumber: $scope.BillReceiveModel.invitationNumber,
-        //                MaterialCode: $scope.BillReceiveModel.materialCode,
-        //                MaterialName: $scope.BillReceiveModel.materialName,
-        //                RFQUnit: $scope.BillReceiveModel.Unit
-
-        //            })
-        //            .success(function (response) {
-        //                $scope.flagToShow = false;
-        //                $scope.flagToShowMasterTbl = true;
-        //                $scope.QuotationList = response.QuotationList[0];
-
-
-        //                $http.post('/VendorSelectionModule/FinancialQuotation/submitfinancialquotation',
-
-
-        //                    {
-        //                        FinancialQuotationlist: $scope.FinancialQuotationDetail,
-        //                        MaterialInvitationlist: $scope.simplifiedMaterialInvitation,
-        //                        ProposalType: $scope.proposal,
-        //                        Quotation: $scope.QuotationList
-
-        //                    })
-        //                    .success(function (response) {
-
-        //                        $scope.response = response.respStatus.Message;
-        //                        if ($scope.response === 'Data Saved Successfully') {
-
-        //                            toastr.success($scope.response);
-
-        //                            // Delay the rest of the operations
-        //                            $timeout(function () {
-
-        //                                $scope.reset();
-
-        //                                $scope.masterDataSetupGridData = [];  // base collection
-        //                                $scope.GridDisplayCollection = [].concat($scope.masterDataSetupGridData);
-        //                                $scope.loading = false;
-        //                                $scope.myarray = [];
-        //                                $scope.myarray2 = [];
-
-        //                                // Refresh or load data after reset
-        //                                $scope.InvWiseMaterial($scope.InvitationNumber);
-
-        //                            }, 2000);
-        //                            // 2000 milliseconds = 2 seconds
-        //                        }
-        //                        else {
-        //                            toastr.error($scope.response);
-        //                        }
-
-
-        //                        $scope.loading = false;
-
-
-        //                    }).error(function () {
-        //                        $scope.loading = false;
-
-
-
-        //                    });
-
-
-
-
-
-
-
-
-
-
-
-
-        //                $scope.GridDisplayCollection = [].concat($scope.MaterialList);
-
-
-        //                $scope.loading = false;
-        //            }).error(function () {
-        //                $scope.loading = false;
-
-
-
-        //            });
-        //    }
-        //    else {
-
-
-
-        //        $http.post('/VendorSelectionModule/FinancialQuotation/submitfinancialquotation',
-
-
-        //            {
-        //                FinancialQuotationlist: $scope.FinancialQuotationDetail,
-        //                MaterialInvitationlist: $scope.simplifiedMaterialInvitation,
-        //                ProposalType: $scope.proposal,
-        //                Quotation: ""
-
-
-
-        //            })
-        //            .success(function (response) {
-
-        //                $scope.response = response.respStatus.Message;
-        //                if ($scope.response === 'Data Saved Successfully') {
-        //                    toastr.success($scope.response);
-        //                    $timeout(function () {
-
-        //                        $scope.reset();
-
-        //                        $scope.masterDataSetupGridData = [];  // base collection
-        //                        $scope.GridDisplayCollection = [].concat($scope.masterDataSetupGridData);
-        //                        $scope.loading = false;
-        //                        $scope.myarray = [];
-        //                        $scope.myarray2 = [];
-
-        //                        // Refresh or load data after reset
-        //                        $scope.InvWiseMaterial($scope.InvitationNumber);
-
-        //                    }, 2000);
-        //                }
-        //                else {
-        //                    toastr.error($scope.response);
-        //                }
-
-
-        //                $scope.loading = false;
-
-
-        //            }).error(function () {
-        //                $scope.loading = false;
-
-
-
-        //            });
-
-
-
-        //        $scope.GridDisplayCollection = [].concat($scope.MaterialList);
-
-
-
-
-
-        //    }
-
-        //}
-
-
 
 
 
@@ -4066,7 +4104,7 @@
         $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline) {
 
             $scope.RFQDeadline = RFQDeadline;
-            
+
             $scope.reset();
             $scope.p = 0;
             var parts = $scope.RFQDeadline.split('/');
@@ -4510,4 +4548,3 @@
 
     })
 </script>
-

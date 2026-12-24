@@ -1,0 +1,443 @@
+﻿<style>
+    #ds {
+        position: fixed;
+        inset: 0;
+        z-index: 5000;
+        background: #0b141a;
+        color: #e9edef;
+        display: none;
+        flex-direction: column;
+    }
+
+        #ds button, #ds select, #ds label.ds-b {
+            background: #202c33;
+            color: #e9edef;
+            border: 0;
+            border-radius: 20px;
+            padding: 9px 14px;
+            margin: 0;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        #ds .ds-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            flex-wrap: wrap;
+        }
+
+        #ds .ds-stage {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+        }
+
+            #ds video, #ds .ds-stage canvas {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+    #dsOver {
+        pointer-events: none;
+    }
+
+    #dsMsg {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        text-align: center;
+        text-shadow: 0 1px 3px #000;
+        pointer-events: none;
+    }
+
+    #ds #dsShot {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #fff;
+        border: 5px solid #667781;
+    }
+
+    #dsThumbs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 0 10px;
+        min-height: 62px;
+    }
+
+        #dsThumbs img {
+            height: 60px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+    #ds .ds-go {
+        background: #00a884;
+        color: #fff;
+    }
+
+    #dsEdit {
+        display: none;
+        position: absolute;
+        inset: 0;
+        flex-direction: column;
+        background: #0b141a;
+    }
+
+    #dsCrop {
+        touch-action: none;
+    }
+
+    #dsPrev {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        max-width: 28%;
+        max-height: 35%;
+        border: 2px solid #00a884;
+    }
+</style>
+
+<div id="ds">
+    <div class="ds-bar">
+        <button type="button" data-a="close">✕ Close</button>
+        <span>
+            <button type="button" data-a="auto" id="dsAuto">Auto: on</button>
+            <button type="button" data-a="torch">Flash</button>
+        </span>
+    </div>
+    <div class="ds-stage">
+        <video id="dsVideo" autoplay playsinline muted></video>
+        <canvas id="dsOver"></canvas>
+        <div id="dsMsg"></div>
+    </div>
+    <div id="dsThumbs"></div>
+    <div class="ds-bar">
+        <label class="ds-b">Gallery<input type="file" id="dsPick" accept="image/*" multiple style="display:none !important"></label>
+        <button type="button" data-a="shot" id="dsShot" aria-label="Capture"></button>
+        <button type="button" data-a="done" class="ds-go" id="dsDone">Attach PDF</button>
+    </div>
+
+    <div id="dsEdit">
+        <div class="ds-bar"><span>Drag the corners to crop</span><button type="button" data-a="ok" class="ds-go">Done</button></div>
+        <div class="ds-stage"><canvas id="dsCrop"></canvas><img id="dsPrev" alt="Preview"></div>
+        <div class="ds-bar">
+            <button type="button" data-a="del">Delete</button>
+            <button type="button" data-a="rot">Rotate</button>
+            <select id="dsMode" aria-label="Filter">
+                <option value="enhance">Enhanced</option>
+                <option value="original">Original</option>
+                <option value="gray">Grayscale</option>
+                <option value="bw">Black and white</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    window.DocScanner = (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var root = $('ds'), video = $('dsVideo'), over = $('dsOver'), crop = $('dsCrop');
+        var pages = [], stream, timer, inputId, auto = true, torch = false, session = 0;
+        var last = null, taken = null, steady = 0, misses = 0, current, drag = -1, before = null;
+
+        function ready() { return window.cv && cv.Mat; }
+        function loadCv() {
+            if (window.cv || document.querySelector('script[src*="opencv.js"]')) return;
+            var s = document.createElement('script');
+            s.src = 'https://docs.opencv.org/4.8.0/opencv.js';
+            document.head.appendChild(s);
+        }
+        function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+        function copy(el, w, h, max) {
+            var s = Math.min(1, max / Math.max(w, h)), c = canvas(Math.round(w * s), Math.round(h * s));
+            c.getContext('2d').drawImage(el, 0, 0, c.width, c.height);
+            return c;
+        }
+        function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+        function move(a, b) { return Math.max.apply(null, a.map(function (p, i) { return dist(p, b[i]); })); }
+        function fullFrame(c) { return [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: c.width, y: c.height }, { x: 0, y: c.height }]; }
+
+        function order(q) {
+            var cx = 0, cy = 0, first = 0;
+            q.forEach(function (p) { cx += p.x / 4; cy += p.y / 4; });
+            q.sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+            q.forEach(function (p, i) { if (p.x + p.y < q[first].x + q[first].y) first = i; });
+            return q.slice(first).concat(q.slice(0, first));
+        }
+        // How paper-like is each side? Just inside must be whiter than just outside.
+        function rate(q, white) {
+            var sum = 0, low = 1, W = white.cols, H = white.rows;
+            for (var i = 0; i < 4; i++) {
+                var a = q[i], b = q[(i + 1) % 4], len = dist(a, b) || 1;
+                var nx = (b.y - a.y) / len * 6, ny = -(b.x - a.x) / len * 6, hit = 0;
+                for (var n = 0; n < 30; n++) {
+                    var t = 0.08 + n * 0.029, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+                    var ix = Math.round(x - nx), iy = Math.round(y - ny), ox = Math.round(x + nx), oy = Math.round(y + ny);
+                    if (ix >= 0 && ix < W && ox >= 0 && ox < W && iy >= 0 && iy < H && oy >= 0 && oy < H &&
+                        white.data[iy * W + ix] - white.data[oy * W + ox] > 12) hit++;
+                }
+                sum += hit / 30;
+                low = Math.min(low, hit / 30);
+            }
+            return sum / 4 * 0.6 + low * 0.4;
+        }
+        // Tries many candidate shapes and keeps the best one. Returns TL, TR, BR, BL or null.
+        function find(source) {
+            if (!ready()) return null;
+            var small = copy(source, source.width, source.height, 600), k = source.width / small.width;
+            var src = cv.imread(small), gray = new cv.Mat(), white = new cv.Mat(src.rows, src.cols, cv.CV_8UC1);
+            var mask = new cv.Mat(), el = cv.Mat.ones(5, 5, cv.CV_8U);
+            // "white" = darkest of R, G, B: high for paper, low for wooden or coloured desks
+            for (var i = 0, j = 0; j < white.data.length; i += 4, j++) {
+                white.data[j] = Math.min(src.data[i], src.data[i + 1], src.data[i + 2]);
+            }
+            cv.GaussianBlur(white, white, new cv.Size(5, 5), 0);
+            cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+            cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
+            var area = small.width * small.height, best = null, bestScore = 0.4;
+
+            function search() {
+                cv.morphologyEx(mask, mask, cv.MORPH_CLOSE, el);
+                var list = new cv.MatVector(), tree = new cv.Mat();
+                cv.findContours(mask, list, tree, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+                for (var i = 0; i < list.size(); i++) {
+                    var c = list.get(i), hull = new cv.Mat(), quad = new cv.Mat();
+                    cv.convexHull(c, hull);
+                    var part = cv.contourArea(hull) / area;
+                    if (part > 0.15 && part < 0.97) {
+                        var peri = cv.arcLength(hull, true);
+                        [0.015, 0.02, 0.03, 0.045].some(function (e) {
+                            cv.approxPolyDP(hull, quad, e * peri, true);
+                            if (quad.rows !== 4) return false;
+                            var d = quad.data32S;
+                            var q = order([0, 1, 2, 3].map(function (n) { return { x: d[n * 2], y: d[n * 2 + 1] }; }));
+                            var score = rate(q, white) * (0.5 + part);
+                            if (score > bestScore) { bestScore = score; best = q; }
+                            return true;
+                        });
+                    }
+                    c.delete(); hull.delete(); quad.delete();
+                }
+                list.delete(); tree.delete();
+            }
+            [white, gray].forEach(function (ch) {
+                var otsu = cv.threshold(ch, mask, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU);
+                [0, 20, 40].forEach(function (off) {
+                    cv.threshold(ch, mask, Math.min(250, otsu + off), 255, cv.THRESH_BINARY);
+                    search();
+                });
+                cv.Canny(ch, mask, 30, 90);
+                cv.dilate(mask, mask, el);
+                search();
+            });
+            src.delete(); gray.delete(); white.delete(); mask.delete(); el.delete();
+            return best && best.map(function (p) { return { x: p.x * k, y: p.y * k }; });
+        }
+
+        // Crop, straighten, filter and rotate one page
+        function render(page) {
+            var out = page.src;
+            if (ready()) {
+                var p = page.pts;
+                var w = Math.round(Math.max(dist(p[0], p[1]), dist(p[3], p[2]))) || 1;
+                var h = Math.round(Math.max(dist(p[0], p[3]), dist(p[1], p[2]))) || 1;
+                var flat = function (q) { return [].concat.apply([], q.map(function (v) { return [v.x, v.y]; })); };
+                var src = cv.imread(page.src), dst = new cv.Mat();
+                var a = cv.matFromArray(4, 1, cv.CV_32FC2, flat(p));
+                var b = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, w, 0, w, h, 0, h]);
+                var m = cv.getPerspectiveTransform(a, b);
+                cv.warpPerspective(src, dst, m, new cv.Size(w, h));
+                if (page.mode === 'gray' || page.mode === 'bw') cv.cvtColor(dst, dst, cv.COLOR_RGBA2GRAY);
+                if (page.mode === 'bw') cv.adaptiveThreshold(dst, dst, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 31, 15);
+                out = canvas(w, h);
+                cv.imshow(out, dst);
+                src.delete(); dst.delete(); a.delete(); b.delete(); m.delete();
+            }
+            var turned = page.rot % 180 !== 0;
+            var r = canvas(turned ? out.height : out.width, turned ? out.width : out.height), g = r.getContext('2d');
+            // Brighten paper and increase contrast (skipped by browsers without canvas filters)
+            if (page.mode === 'enhance') g.filter = 'brightness(1.1) contrast(1.35)';
+            g.translate(r.width / 2, r.height / 2);
+            g.rotate(page.rot * Math.PI / 180);
+            g.drawImage(out, -out.width / 2, -out.height / 2);
+            page.url = r.toDataURL('image/jpeg', 0.85);
+            page.w = r.width; page.h = r.height;
+        }
+
+        function thumbs() {
+            $('dsThumbs').innerHTML = '';
+            pages.forEach(function (p) {
+                var img = new Image();
+                img.src = p.url;
+                img.onclick = function () { edit(p); };
+                $('dsThumbs').appendChild(img);
+            });
+            $('dsDone').textContent = 'Attach PDF (' + pages.length + ')';
+        }
+
+        function add(src, pts) {
+            var page = { src: src, pts: pts || fullFrame(src), rot: 0, mode: 'bw' };
+            render(page);
+            pages.push(page);
+            thumbs();
+            if (navigator.vibrate) navigator.vibrate(60);
+        }
+
+        function shoot() {
+            if (!video.videoWidth) return;
+            var frame = copy(video, video.videoWidth, video.videoHeight, 2000);
+            add(frame, find(frame));
+            taken = true;
+            steady = 0;
+        }
+
+        function outline(g, pts, width) {
+            g.beginPath();
+            pts.forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p.x, p.y); });
+            g.closePath();
+            g.strokeStyle = '#00e6a8'; g.lineWidth = width; g.stroke();
+        }
+
+        function loop(id) {
+            if (id !== session) return;
+            if (video.videoWidth && $('dsEdit').style.display !== 'flex') {
+                var frame = copy(video, video.videoWidth, video.videoHeight, 2000), pts = null;
+                try { pts = find(frame); } catch (e) { console.error(e); }
+                over.width = frame.width; over.height = frame.height;
+                var now = copy(frame, frame.width, frame.height, 32).getContext('2d');
+                var px = now.getImageData(0, 0, now.canvas.width, now.canvas.height).data, change = 0;
+                if (before) for (var i = 0; i < px.length; i += 4) change += Math.abs(px[i + 1] - before[i + 1]);
+                if (change / (px.length / 4) > 18) { taken = null; steady = 0; }
+                before = px;
+                var diag = Math.hypot(frame.width, frame.height), msg = ready() ? 'Looking for a document' : 'Loading auto scan…';
+                if (pts) {
+                    misses = 0;
+                    outline(over.getContext('2d'), pts, diag * 0.005);
+                    if (taken) msg = 'Captured. Show the next page';
+                    else {
+                        steady = last && move(last, pts) < diag * 0.025 ? steady + 1 : 0;
+                        msg = auto ? 'Hold steady ' + Math.min(100, steady * 14) + '%' : 'Tap to capture';
+                        if (auto && steady >= 7) shoot();
+                    }
+                    last = pts;
+                } else if (++misses > 3) { taken = last = null; steady = 0; }
+                $('dsMsg').textContent = msg;
+            }
+            timer = setTimeout(function () { loop(id); }, 150);
+        }
+
+        function drawCrop() {
+            var s = current.src, g = crop.getContext('2d');
+            crop.width = s.width; crop.height = s.height;
+            g.drawImage(s, 0, 0);
+            outline(g, current.pts, s.width * 0.006);
+            current.pts.forEach(function (p) {
+                g.beginPath(); g.arc(p.x, p.y, s.width * 0.025, 0, 7); g.fillStyle = '#00e6a8'; g.fill();
+            });
+        }
+        function refresh() { render(current); $('dsPrev').src = current.url; thumbs(); }
+        function edit(p) {
+            current = p;
+            $('dsEdit').style.display = 'flex';
+            $('dsMode').value = p.mode;
+            drawCrop(); refresh();
+        }
+        // Converts a touch position to image pixels, allowing for object-fit: contain
+        function point(e) {
+            var r = crop.getBoundingClientRect(), k = Math.min(r.width / crop.width, r.height / crop.height);
+            var x = (e.clientX - r.left - (r.width - crop.width * k) / 2) / k;
+            var y = (e.clientY - r.top - (r.height - crop.height * k) / 2) / k;
+            return { x: Math.max(0, Math.min(crop.width, x)), y: Math.max(0, Math.min(crop.height, y)) };
+        }
+        crop.onpointerdown = function (e) {
+            var at = point(e);
+            drag = 0;
+            current.pts.forEach(function (p, i) { if (dist(p, at) < dist(current.pts[drag], at)) drag = i; });
+            crop.setPointerCapture(e.pointerId);
+        };
+        crop.onpointermove = function (e) { if (drag >= 0) { current.pts[drag] = point(e); drawCrop(); } };
+        crop.onpointerup = crop.onpointercancel = function () { drag = -1; refresh(); };
+        $('dsMode').onchange = function () { current.mode = this.value; refresh(); };
+
+        $('dsPick').onchange = function () {
+            Array.prototype.forEach.call(this.files, function (file) {
+                var img = new Image(), url = URL.createObjectURL(file);
+                img.onload = function () {
+                    var c = copy(img, img.naturalWidth, img.naturalHeight, 2000);
+                    add(c, find(c));
+                    URL.revokeObjectURL(url);
+                };
+                img.src = url;
+            });
+            this.value = '';
+        };
+
+        function close() {
+            session++;
+            clearTimeout(timer);
+            if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+            stream = null; torch = false; pages = [];
+            root.style.display = $('dsEdit').style.display = 'none';
+        }
+
+        function attach() {
+            if (!pages.length) return;
+            var pdf;
+            pages.forEach(function (p) {
+                // Each PDF page takes the shape of its scan, so nothing is stretched
+                var size = [210, 210 * p.h / p.w], way = p.w > p.h ? 'l' : 'p';
+                if (!pdf) pdf = new window.jspdf.jsPDF({ orientation: way, unit: 'mm', format: size });
+                else pdf.addPage(size, way);
+                pdf.addImage(p.url, 'JPEG', 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
+            });
+            var dt = new DataTransfer();
+            dt.items.add(new File([pdf.output('blob')], 'Scan_' + Date.now() + '.pdf', { type: 'application/pdf' }));
+            $(inputId).files = dt.files;
+            if (window.toastr) toastr.success('Scanned PDF attached. Save the quotation to upload it.');
+            close();
+        }
+
+        root.onclick = function (e) {
+            var a = e.target.getAttribute('data-a');
+            if (a === 'close' && (!pages.length || confirm('Discard scanned pages?'))) close();
+            if (a === 'shot') shoot();
+            if (a === 'done') attach();
+            if (a === 'auto') { auto = !auto; $('dsAuto').textContent = 'Auto: ' + (auto ? 'on' : 'off'); }
+            if (a === 'torch' && stream) {
+                torch = !torch;
+                stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: torch }] }).catch(function () { });
+            }
+            if (a === 'ok') $('dsEdit').style.display = 'none';
+            if (a === 'rot') { current.rot = (current.rot + 90) % 360; refresh(); }
+            if (a === 'del') { pages.splice(pages.indexOf(current), 1); thumbs(); $('dsEdit').style.display = 'none'; }
+        };
+
+        return {
+            open: function (targetInput) {
+                inputId = targetInput;
+                loadCv();
+                document.body.appendChild(root);   // keeps it above the AdminLTE header
+                root.style.display = 'flex';
+                pages = []; taken = last = before = null; steady = 0; thumbs();
+                var id = ++session;
+                if (!navigator.mediaDevices) { $('dsMsg').textContent = 'Camera needs HTTPS. Use Gallery instead.'; return; }
+                navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+                    .then(function (s) {
+                        if (id !== session) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+                        stream = video.srcObject = s;
+                        loop(id);
+                    })
+                    .catch(function () { $('dsMsg').textContent = 'Camera blocked. Allow access or use Gallery.'; });
+            }
+        };
+    })();
+</script>
