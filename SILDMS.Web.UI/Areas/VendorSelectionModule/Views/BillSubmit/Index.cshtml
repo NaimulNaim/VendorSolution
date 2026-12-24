@@ -302,7 +302,7 @@
                                      ng-repeat="docProperty in docPropertyForSpecificDocType | filter:{IsSelected:true}">
 
                                     <label>{{docProperty.DocPropertyName}}</label>
-                                    <input type="file" accept=".pdf" class="form-control"
+                                    <input type="file" accept=".pdf" class="form-control" style="padding-bottom:33px;"
                                            id="docFile_{{docProperty.DocPropertyID}}" />
 
                                     <div ng-if="docProperty.DocumentID"
