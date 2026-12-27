@@ -1846,7 +1846,7 @@
                                 <td class="text-center">{{row.RFQDate}}</td>
                                 <td class="text-center">{{row.RFQDeadline}}</td>
                                 <td class="text-center">
-                                    <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleQuotationSelect(row.InvitationNumber,row.quotationNo,row.RFQDeadline)">Select</a>
+                                    <a class="btn col-center btn-sm btn-flat btn-success" data-ng-click="toggleQuotationSelect(row.InvitationNumber,row.quotationNo,row.RFQDeadline,row.quotationID)">Select</a>
                                 </td>
                             </tr>
                         </tbody>
@@ -2501,10 +2501,21 @@
                 }
 
                 // Per
-                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+                //if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+                //    toastr.error("Per is required and must be greater than 0.");
+                //    return false;
+                //}
+
+
+                var per = $("#Per1").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
+
+
+
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -2581,7 +2592,9 @@
                 }
 
                 // Per (assign an ID if not present)
-                if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
+                var per = $("#Per").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
@@ -3003,9 +3016,13 @@
 
         $scope.openFileViewer = function (documentID, ext) {
             ext = (ext || '').replace(/^\./, '').toLowerCase();
+            //var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
+            //    + '?documentID=' + documentID
+            //    + '&Ext=' + ext;
             var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
                 + '?documentID=' + documentID
-                + '&Ext=' + ext;
+                + '&Ext=' + ext
+                + '&v=' + new Date().getTime();
 
             $scope.PreviewDoc = {
                 fileName: documentID + '.' + ext,
@@ -3080,10 +3097,24 @@
                 }
 
                 // Per
-                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
+            
+                //    if ($("#Per").val() === "") {
+                //    toastr.error("Per is required and must be greater than 0.");
+                //    return false;
+                //}
+
+                var per = $("#Per1").val();
+
+                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
+
+
+
+
+
+
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -3158,7 +3189,7 @@
                     toastr.error("Price is required and must be greater than 0.");
                     return false;
                 }
-
+                var per = $("#Per").val();
                 // Per (assign an ID if not present)
                 if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
@@ -4101,7 +4132,7 @@
 
         $scope.lowestshowstatus = 0;
 
-        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline) {
+        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline,status) {
 
             $scope.RFQDeadline = RFQDeadline;
 
@@ -4124,7 +4155,17 @@
             currentDate.setHours(0, 0, 0, 0);
 
             // Set status
-            $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
+            /*  $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;*/
+
+
+            if (status === "0") {
+                // Already selected by another vendor / locked
+                $scope.lowestshowstatus = 0;
+            }
+            else if (status === "1") {
+                // Editable only if deadline has not passed
+                $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
+            }
 
             $scope.Quotation = quotationNo;
             $scope.InvitationNumber = InvitationNumber;
@@ -4332,9 +4373,23 @@
             });
 
             if (params.InvitationNumber && params.QuotationNo && params.QuotationSendingDeadline) {
-                // All 3 parameters exist → call Financial quotation select
-                $scope.toggleQuotationSelect(params.InvitationNumber, params.QuotationNo, params.QuotationSendingDeadline);
-            } else if (params.InvitationNumber && params.QuotationSendingDeadline) {
+
+                var invitationNumber = params.InvitationNumber.toString();
+
+                var status = invitationNumber.slice(-1);
+                var originalInvitationNumber = invitationNumber.slice(0, -1);
+
+                $scope.toggleQuotationSelect(
+                    originalInvitationNumber,
+                    params.QuotationNo,
+                    params.QuotationSendingDeadline,
+                    status
+                );
+            }
+
+
+
+            else if (params.InvitationNumber && params.QuotationSendingDeadline) {
                 // Only InvitationNumber → call Invitation select
                 $scope.toggleInvitationSelect(params.InvitationNumber, params.QuotationSendingDeadline);
             }

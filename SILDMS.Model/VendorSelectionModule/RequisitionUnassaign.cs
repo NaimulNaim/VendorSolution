@@ -34,5 +34,23 @@ namespace SILDMS.Model.VendorSelectionModule
         public List<DashBoardInvitationTecnicalList> InvitationTecnicalList { get; set; }
         public List<DashBoardInvitationFinanList> InvitationFinanList { get; set; }
         public List<DashBoardInvitationRunninglList> InvitationRunninglList { get; set; }
+        public string TotalPayableAmount { get; set; }
+        public string VendorCode { get; set; }
+
+
+        public string BillTrackingNo { get; set; }
+        public string InvoiceCurrency { get; set; }
+        public decimal? InvoiceAmt { get; set; }
+        public decimal? NetPayment { get; set; }
+        public string ChequeNo { get; set; }
+        public DateTime? ChequeDate { get; set; }
+        public string ChequeDatestring { get; set; }
+        public string BankName { get; set; }
+        public decimal? TDSPayment { get; set; }
+        public decimal? VDSPayment { get; set; }
+        public string PayType { get; set; }
+        public string EFTNo { get; set; }
+        public DateTime? EFTDate { get; set; }
+        public string EFTDatestring { get; set; }
     }
 }

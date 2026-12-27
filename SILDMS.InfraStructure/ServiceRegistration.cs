@@ -2,6 +2,7 @@
 using SILDMS.DataAccess;
 using SILDMS.DataAccess.AutoValueConf;
 using SILDMS.DataAccess.AutoValueSetup;
+using SILDMS.DataAccess.BillSubmitData;
 using SILDMS.DataAccess.DashboardDataService;
 using SILDMS.DataAccess.DashboardV2;
 using SILDMS.DataAccess.DataLevelPermission;
@@ -32,6 +33,7 @@ using SILDMS.DataAccess.UserAccessLog;
 using SILDMS.DataAccess.UserDoctypeMap;
 using SILDMS.DataAccess.UserLevel;
 using SILDMS.DataAccess.Users;
+using SILDMS.DataAccess.VendorBillUploadList;
 using SILDMS.DataAccess.VendorDashboardV2;
 using SILDMS.DataAccess.VendorRegistration;
 using SILDMS.DataAccess.VendorRegistrationUpdate;
@@ -76,6 +78,7 @@ using SILDMS.DataAccessInterface.VersioningVersionedDoc;
 using SILDMS.Service;
 using SILDMS.Service.AutoValueConf;
 using SILDMS.Service.AutoValueSetup;
+using SILDMS.Service.BillSubmit;
 using SILDMS.Service.Dashboard;
 using SILDMS.Service.DashboardV2;
 using SILDMS.Service.DataLevelPermission;
@@ -107,6 +110,7 @@ using SILDMS.Service.UserAccessLog;
 using SILDMS.Service.UserDoctypeMap;
 using SILDMS.Service.UserLevel;
 using SILDMS.Service.Users;
+using SILDMS.Service.VendorBillUploadList;
 using SILDMS.Service.VendorDashboard;
 using SILDMS.Service.VendorRegistration;
 using SILDMS.Service.VendorRegistrationUpdate;
@@ -238,6 +242,13 @@ namespace SILDMS.InfraStructure
 
             kernel.Bind<IVendorDashboardV2Service>().To<VendorDashboardV2Service>();
             kernel.Bind<IVendorDashboardV2DataService>().To<VendorDashboardV2DataService>();
+
+            kernel.Bind<IBillSubmitService>().To<BillSubmitservice>();
+            kernel.Bind<IBillSubmitDataService>().To<BillSubmitDataService>();
+
+
+            kernel.Bind<IVendorBillUploadList>().To<VendorBillUploadList>();
+            kernel.Bind<IVendorBillUploadListDataService>().To<VendorBillUploadListDataService>();
 
 
         }

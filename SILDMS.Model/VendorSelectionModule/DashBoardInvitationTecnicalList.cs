@@ -11,6 +11,7 @@ namespace SILDMS.Model.VendorSelectionModule
         public string InnvitationNumber { get; set; }
         public string InnvitationDt { get; set; }
         public string QuotationlastDt { get; set; }
-
+        public string TotalPayableAmount { get; set; }
+        public string VendorCode { get; set; }
     }
 }

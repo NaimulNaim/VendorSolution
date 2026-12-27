@@ -113,6 +113,8 @@
   <ItemGroup>
     <Compile Include="AutoValueConf\AutoValueConfDataService.cs" />
     <Compile Include="AutoValueSetup\AutoValueSetupDataService.cs" />
+    <Compile Include="BillSubmitData\BillSubmitDataService.cs" />
+    <Compile Include="BillSubmitData\IBillSubmitDataService.cs" />
     <Compile Include="DAExtensions.cs" />
     <Compile Include="DashboardDataService\DashboardDataService.cs" />
     <Compile Include="DashboardV2\DashboardV2DataService.cs" />
@@ -157,6 +159,8 @@
     <Compile Include="UserDoctypeMap\UserDoctypeMapDataService.cs" />
     <Compile Include="UserLevel\UserLevelDataService.cs" />
     <Compile Include="Users\UserDataService.cs" />
+    <Compile Include="VendorBillUploadList\IVendorBillUploadListDataService.cs" />
+    <Compile Include="VendorBillUploadList\VendorBillUploadListDataService.cs" />
     <Compile Include="VendorDashboardV2\VendorDashboardV2DataService.cs" />
     <Compile Include="VendorRegistrationUpdate\IVendorRegistrationUpdateData.cs" />
     <Compile Include="VendorRegistrationUpdate\VendorRegistrationUpdateData.cs" />

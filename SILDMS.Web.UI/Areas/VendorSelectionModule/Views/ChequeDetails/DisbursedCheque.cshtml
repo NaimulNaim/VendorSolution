@@ -1,0 +1,546 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_AdminLteLayout.cshtml";
+}
+
+<style>
+    .text-danger {
+        color: red !important;
+        font-weight: bold;
+    }
+</style>
+
+<div class="box box-primary" ng-controller="ChequeDetailsCtrl">
+
+    <div class="box-header with-border">
+        <h3 class="box-title">Vendor Payment Details</h3>
+    </div>
+
+    <div class="box-body">
+
+        <!-- Search Filters -->
+        <div class="row" style="margin-bottom:15px;">
+
+            <div class="col-md-3">
+                <label>From Date</label>
+                <input type="text"
+                       class="form-control DatePicker"
+                       ng-model="Search.FromDate"
+                       placeholder="dd/mm/yyyy"
+                       autocomplete="off">
+            </div>
+
+            <div class="col-md-3">
+                <label>To Date</label>
+                <input type="text"
+                       class="form-control DatePicker"
+                       ng-model="Search.ToDate"
+                       placeholder="dd/mm/yyyy"
+                       autocomplete="off">
+            </div>
+            <div class="col-md-3">
+                <label>Payment Method</label>
+                <select class="form-control" ng-model="Search.PaymentMethod">
+                    <option value="">All</option>
+                    <option value="CHEQUE">Cheque</option>
+                    <option value="EFT">EFT</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label>&nbsp;</label>
+                <div>
+                    <button type="button" class="btn btn-primary"
+                            ng-click="FilterPayments()">
+                        <i class="fa fa-search"></i> Search
+                    </button>
+
+                    <button type="button" class="btn btn-default"
+                            ng-click="ResetSearch()">
+                        <i class="fa fa-refresh"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Export Button -->
+        <div class="row" style="margin-bottom:10px;">
+            <div class="col-md-12 text-right">
+                <button type="button"
+                        class="btn btn-success"
+                        ng-click="ExportToExcel()">
+                    <i class="fa fa-file-excel-o"></i> Export to Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Payment Table -->
+        <div class="table-responsive">
+
+            <table class="table table-condensed table-bordered table-striped table-hover">
+
+                <thead>
+                    <tr>
+                        <th class="text-center">Bill Tracking No</th>
+                        <th class="text-center">Currency</th>
+                        <th class="text-center">Invoice Amount</th>
+                        <th class="text-center">Net Payment</th>
+                        <th class="text-center">TDS Payment</th>
+                        <th class="text-center">VDS Payment</th>
+                        @*<th class="text-center">Payment Method</th>*@
+                        <th class="text-center">Cheque No/EFT No</th>
+                        <th class="text-center">Cheque Date/EFT Date</th>
+                        <th class="text-center">Bank Name</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr ng-repeat="row in FilteredPaymentDetails">
+
+                        <td class="text-center">{{row.BillTrackingNo}}</td>
+                        <td class="text-center">{{row.InvoiceCurrency}}</td>
+
+                        <td class="text-right"
+                            ng-class="{'text-danger': IsMismatch(row)}"
+                            ng-click="IsMismatch(row) && ShowDiscrepancyAlert()"
+                            style="cursor:pointer;">
+                            {{row.InvoiceAmt | number:2}}
+                        </td>
+
+                        <td class="text-right"
+                            ng-class="{'text-danger': IsMismatch(row)}"
+                            ng-click="IsMismatch(row) && ShowDiscrepancyAlert()"
+                            style="cursor:pointer;">
+                            {{row.NetPayment | number:2}}
+                        </td>
+
+                        <td class="text-right">{{row.TDSPayment | number:2}}</td>
+                        <td class="text-right">{{row.VDSPayment | number:2}}</td>
+
+                        @*<td class="text-center">
+            {{HasCheque(row) ? 'Cheque' : 'EFT'}}
+        </td>*@
+
+                        @*<td class="text-center">{{row.ChequeNo}}</td>
+        <td class="text-center">{{row.ChequeDatestring}}</td>*@
+
+                        <td class="text-center">{{row.ChequeNo || row.EFTNo}}</td>
+                        <td class="text-center">{{row.ChequeDatestring || row.EFTDatestring}}</td>
+                        <td>{{row.BankName}}</td>
+
+                    </tr>
+
+                    <tr ng-if="FilteredPaymentDetails.length === 0">
+                        <td colspan="10" class="text-center">
+                            No payment records found.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="text-right">
+            <strong>Total Records: {{FilteredPaymentDetails.length}}</strong>
+        </div>
+
+    </div>
+</div>
+
+<!-- ExcelJS library for Excel formatting -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+
+<script type="text/javascript">
+
+
+    app.controller('ChequeDetailsCtrl', function ($scope, $http) {
+
+        $scope.PaymentDetails = [];
+        $scope.FilteredPaymentDetails = [];
+
+        $scope.Search = {
+            FromDate: '',
+            ToDate: '',
+            PaymentMethod: ''
+        };
+
+
+
+        setTimeout(function () {
+            $('.DatePicker').datepicker({
+                format: "dd/mm/yyyy",
+                autoclose: true,
+                todayHighlight: true
+            });
+
+            $('.DatePicker').on('changeDate', function () {
+                $(this).datepicker('hide');
+
+                // Update AngularJS model
+                var scope = angular.element(this).scope();
+                scope.$applyAsync(function () {
+                    if ($(this).attr('ng-model') === 'Search.FromDate') {
+                        scope.Search.FromDate = $(this).val();
+                    } else if ($(this).attr('ng-model') === 'Search.ToDate') {
+                        scope.Search.ToDate = $(this).val();
+                    }
+                }.bind(this));
+            });
+        }, 0);
+
+
+
+
+
+        // Load all payment records
+        $scope.LoadPaymentDetails = function () {
+
+            $http.post('/VendorSelectionModule/ChequeDetails/GetPaymentDetailsAfterDisbursement')
+
+                .success(function (response) {
+
+                    $scope.PaymentDetails = response.totalList || [];
+
+                    $scope.FilteredPaymentDetails =
+                        angular.copy($scope.PaymentDetails);
+
+                })
+                .error(function () {
+                    toastr.error('Payment details loading failed.');
+                });
+        };
+
+
+        // Safe number conversion
+        $scope.ToNumber = function (value) {
+
+            if (value === null || value === undefined || value === '') {
+                return 0;
+            }
+
+            var number = Number(value);
+
+            return isNaN(number) ? 0 : number;
+        };
+
+
+        // Identify payment method
+        $scope.HasCheque = function (row) {
+
+            return row.ChequeNo !== null &&
+                row.ChequeNo !== undefined &&
+                String(row.ChequeNo).trim() !== '';
+        };
+
+
+        // Check invoice discrepancy
+        $scope.IsMismatch = function (row) {
+
+            var invoice = $scope.ToNumber(row.InvoiceAmt);
+            var net = $scope.ToNumber(row.NetPayment);
+            var tds = $scope.ToNumber(row.TDSPayment);
+            var vds = $scope.ToNumber(row.VDSPayment);
+
+            return Math.abs(invoice - (net + tds + vds)) > 0.001;
+        };
+
+
+        // Parse dd/MM/yyyy or Date object
+        $scope.ParseDate = function (value) {
+
+            if (!value) return null;
+
+            // JavaScript Date object
+            if (value instanceof Date) {
+
+                if (isNaN(value.getTime())) return null;
+
+                return new Date(
+                    value.getFullYear(),
+                    value.getMonth(),
+                    value.getDate()
+                );
+            }
+
+            var str = String(value).trim();
+
+            // dd/MM/yyyy
+            var slashParts = str.split('/');
+
+            if (slashParts.length === 3) {
+
+                var day = Number(slashParts[0]);
+                var month = Number(slashParts[1]);
+                var year = Number(slashParts[2]);
+
+                var date = new Date(year, month - 1, day);
+
+                if (date.getDate() === day &&
+                    date.getMonth() === month - 1 &&
+                    date.getFullYear() === year) {
+
+                    return date;
+                }
+
+                return null;
+            }
+
+            // yyyy-MM-dd or ISO date
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+
+                var parts = str.substring(0, 10).split('-');
+
+                var year = Number(parts[0]);
+                var month = Number(parts[1]);
+                var day = Number(parts[2]);
+
+                var date = new Date(year, month - 1, day);
+
+                if (date.getFullYear() === year &&
+                    date.getMonth() === month - 1 &&
+                    date.getDate() === day) {
+
+                    return date;
+                }
+            }
+
+            return null;
+        };
+
+
+        // Validate manually entered date
+        $scope.IsValidDate = function (date) {
+            if (!date) return true;
+
+            var parts = date.split('/');
+            if (parts.length !== 3) return false;
+
+            var day = parseInt(parts[0], 10);
+            var month = parseInt(parts[1], 10);
+            var year = parseInt(parts[2], 10);
+
+            var d = new Date(year, month - 1, day);
+
+            return d.getDate() === day &&
+                d.getMonth() === month - 1 &&
+                d.getFullYear() === year;
+        };
+
+        // Frontend filtering
+        $scope.FilterPayments = function () {
+
+            var fromValue = $scope.Search.FromDate;
+            var toValue = $scope.Search.ToDate;
+
+            if (!$scope.IsValidDate(fromValue)) {
+                toastr.warning('Invalid From Date. Use dd/MM/yyyy format.');
+                return;
+            }
+
+            if (!$scope.IsValidDate(toValue)) {
+                toastr.warning('Invalid To Date. Use dd/MM/yyyy format.');
+                return;
+            }
+
+            var fromDate = $scope.ParseDate(fromValue);
+            var toDate = $scope.ParseDate(toValue);
+
+            if (fromDate && toDate && fromDate > toDate) {
+                toastr.warning('From Date cannot be greater than To Date.');
+                return;
+            }
+
+            $scope.FilteredPaymentDetails =
+                $scope.PaymentDetails.filter(function (row) {
+
+                    // Date filtering
+                    var paymentDate =
+                        $scope.ParseDate(row.ChequeDatestring);
+
+                    if (fromDate) {
+
+                        if (!paymentDate || paymentDate < fromDate) {
+                            return false;
+                        }
+                    }
+
+                    if (toDate) {
+
+                        if (!paymentDate || paymentDate > toDate) {
+                            return false;
+                        }
+                    }
+
+                    // Payment method filtering
+                    var hasCheque = $scope.HasCheque(row);
+
+                    if ($scope.Search.PaymentMethod === 'CHEQUE' && !hasCheque) {
+                        return false;
+                    }
+
+                    if ($scope.Search.PaymentMethod === 'EFT' && hasCheque) {
+                        return false;
+                    }
+
+                    return true;
+                });
+
+        };
+
+
+        // Reset filters
+        $scope.ResetSearch = function () {
+
+            $scope.Search = {
+                FromDate: '',
+                ToDate: '',
+                PaymentMethod: ''
+            };
+
+            $scope.FilteredPaymentDetails =
+                angular.copy($scope.PaymentDetails);
+        };
+
+
+        // Discrepancy alert
+        $scope.ShowDiscrepancyAlert = function () {
+
+            alert('You may contact with PO Creator if any discrepancy is found.');
+        };
+
+
+        // Export filtered records to Excel
+        $scope.ExportToExcel = async function () {
+
+            var data = $scope.FilteredPaymentDetails;
+
+            if (!data || data.length === 0) {
+                toastr.warning('No payment records available to export.');
+                return;
+            }
+
+            try {
+
+                var workbook = new ExcelJS.Workbook();
+
+                var worksheet = workbook.addWorksheet('Payment Details');
+
+                worksheet.columns = [
+                    { header: 'Bill Tracking No', key: 'BillTrackingNo', width: 22 },
+                    { header: 'Currency', key: 'Currency', width: 12 },
+                    { header: 'Invoice Amount', key: 'InvoiceAmt', width: 18 },
+                    { header: 'Net Payment', key: 'NetPayment', width: 18 },
+                    { header: 'TDS Payment', key: 'TDSPayment', width: 15 },
+                    { header: 'VDS Payment', key: 'VDSPayment', width: 15 },
+                    { header: 'Payment Method', key: 'PaymentMethod', width: 16 },
+                    { header: 'Cheque No/EFT No', key: 'ChequeNo', width: 20 },
+                    { header: 'Cheque Date/EFT Date', key: 'ChequeDate', width: 16 },
+                    { header: 'Bank Name', key: 'BankName', width: 25 }
+                ];
+
+                data.forEach(function (row) {
+
+                    var excelRow = worksheet.addRow({
+
+                        BillTrackingNo: row.BillTrackingNo,
+                        Currency: row.InvoiceCurrency,
+                        InvoiceAmt: $scope.ToNumber(row.InvoiceAmt),
+                        NetPayment: $scope.ToNumber(row.NetPayment),
+                        TDSPayment: $scope.ToNumber(row.TDSPayment),
+                        VDSPayment: $scope.ToNumber(row.VDSPayment),
+                    /*    PaymentMethod: $scope.HasCheque(row) ? 'Cheque' : 'EFT',*/
+                        ChequeNo: row.ChequeNo || row.EFTNo || '',
+                        ChequeDate: row.ChequeDatestring || row.EFTDatestring || '',
+                        BankName: row.BankName || ''
+
+                    });
+
+                    // Highlight mismatched cells
+                    if ($scope.IsMismatch(row)) {
+
+                        [3, 4].forEach(function (columnNumber) {
+
+                            var cell = excelRow.getCell(columnNumber);
+
+                            cell.fill = {
+                                type: 'pattern',
+                                pattern: 'solid',
+                                fgColor: { argb: 'FFFF0000' }
+                            };
+
+                            cell.font = {
+                                color: { argb: 'FFFFFFFF' },
+                                bold: true
+                            };
+
+                        });
+                    }
+
+                });
+
+
+                // Header styling
+                worksheet.getRow(1).font = {
+                    bold: true,
+                    color: { argb: 'FFFFFFFF' }
+                };
+
+                worksheet.getRow(1).fill = {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FF4472C4' }
+                };
+
+
+                // Number formatting
+                [3, 4, 5, 6].forEach(function (columnNumber) {
+                    worksheet.getColumn(columnNumber).numFmt = '#,##0.00';
+                });
+
+
+                // Download Excel
+                var buffer = await workbook.xlsx.writeBuffer();
+
+                var blob = new Blob(
+                    [buffer],
+                    {
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                    }
+                );
+
+                var url = window.URL.createObjectURL(blob);
+
+                var link = document.createElement('a');
+
+                link.href = url;
+                link.download = 'Vendor_Payment_Details.xlsx';
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                window.URL.revokeObjectURL(url);
+
+            }
+            catch (error) {
+
+                console.error(error);
+                toastr.error('Excel export failed.');
+
+            }
+
+        };
+
+
+        // Automatically load records
+        $scope.LoadPaymentDetails();
+
+    });
+
+
+</script>

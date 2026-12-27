@@ -12,6 +12,8 @@ namespace SILDMS.DataAccessInterface.VendorDashboard
     {
         //List<DashBoardInvitationTecnicalList> GetInvDetailList(object userId, string action);
         RequisitionUnassaign GetPlantWiseUnAssignedResult(string _userId, string action);
+        List<RequisitionUnassaign> GetVendorPaymentDetails(string vendorcode, string _userId);
         InvitationDetail GetUserWiseInvDetailList(string invitationNumber, string userId);
+        List<RequisitionUnassaign> GetPaymentDetailsAfterDisbursement(string userId);
     }
 }
