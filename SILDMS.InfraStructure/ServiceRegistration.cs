@@ -33,6 +33,7 @@ using SILDMS.DataAccess.UserAccessLog;
 using SILDMS.DataAccess.UserDoctypeMap;
 using SILDMS.DataAccess.UserLevel;
 using SILDMS.DataAccess.Users;
+using SILDMS.DataAccess.VendorBillUploadList;
 using SILDMS.DataAccess.VendorDashboardV2;
 using SILDMS.DataAccess.VendorRegistration;
 using SILDMS.DataAccess.VendorRegistrationUpdate;
@@ -109,6 +110,7 @@ using SILDMS.Service.UserAccessLog;
 using SILDMS.Service.UserDoctypeMap;
 using SILDMS.Service.UserLevel;
 using SILDMS.Service.Users;
+using SILDMS.Service.VendorBillUploadList;
 using SILDMS.Service.VendorDashboard;
 using SILDMS.Service.VendorRegistration;
 using SILDMS.Service.VendorRegistrationUpdate;
@@ -243,6 +245,10 @@ namespace SILDMS.InfraStructure
 
             kernel.Bind<IBillSubmitService>().To<BillSubmitservice>();
             kernel.Bind<IBillSubmitDataService>().To<BillSubmitDataService>();
+
+
+            kernel.Bind<IVendorBillUploadList>().To<VendorBillUploadList>();
+            kernel.Bind<IVendorBillUploadListDataService>().To<VendorBillUploadListDataService>();
 
 
         }

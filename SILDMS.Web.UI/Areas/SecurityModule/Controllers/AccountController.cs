@@ -39,7 +39,7 @@ namespace SILDMS.Web.UI.Areas.SecurityModule.Controllers
         private readonly string _adminPassword;
         public AccountController(IUserService repository, IDepartmentService dept, IRoleService role, IMenuService menuService,
             IDashboardService dashboardService)
-        {
+        { 
             this._userService = repository;
             _roleService = role;
             _menuService = menuService;

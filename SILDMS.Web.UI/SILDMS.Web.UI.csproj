@@ -324,6 +324,7 @@
     <Compile Include="Areas\VendorSelectionModule\Controllers\FinancialQuotationController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\TechnicalQuotationController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\TemporaryRegistrationController.cs" />
+    <Compile Include="Areas\VendorSelectionModule\Controllers\VendorBillUploadListController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\VendorDashboardController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\VendorRegistrationController.cs" />
     <Compile Include="Areas\VendorSelectionModule\Controllers\VendorRegistrationUpdateController.cs" />
@@ -666,6 +667,7 @@
     <Content Include="Areas\VendorSelectionModule\Views\ChequeDetails\Index.cshtml" />
     <Content Include="Areas\VendorSelectionModule\Views\ChequeDetails\DisbursedCheque.cshtml" />
     <Content Include="Areas\VendorSelectionModule\Views\BillSubmit\Index.cshtml" />
+    <Content Include="Areas\VendorSelectionModule\Views\VendorBillUploadList\Index.cshtml" />
     <None Include="MvcSiteMapSchema.xsd">
       <SubType>Designer</SubType>
     </None>

@@ -176,6 +176,8 @@
     <Compile Include="UserLevel\UserLevelService.cs" />
     <Compile Include="Users\IUserService.cs" />
     <Compile Include="Users\UserService.cs" />
+    <Compile Include="VendorBillUploadList\IVendorBillUploadList.cs" />
+    <Compile Include="VendorBillUploadList\VendorBillUploadList.cs" />
     <Compile Include="VendorDashboard\IVendorDashboardV2Service.cs" />
     <Compile Include="VendorDashboard\VendorDashboardV2Service.cs" />
     <Compile Include="VendorRegistrationUpdate\IVendorRegistrationUpdateService.cs" />
