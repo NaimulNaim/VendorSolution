@@ -25,7 +25,7 @@ namespace SILDMS.DataAccess.BillSubmitData
 
             var factory = new DatabaseProviderFactory();
             var db = factory.CreateDefault() as SqlDatabase;
-            using (var dbCommandWrapper = db.GetStoredProcCommand("CBPS_GetPOInfoForBillReceive"))
+            using (var dbCommandWrapper = db.GetStoredProcCommand("CBPS_GetPOInfoForBillSubmit"))
             {
                 db.AddInParameter(dbCommandWrapper, "@PONo", SqlDbType.VarChar, poNumber);
                 db.AddInParameter(dbCommandWrapper, "@UserID", SqlDbType.VarChar, userID);

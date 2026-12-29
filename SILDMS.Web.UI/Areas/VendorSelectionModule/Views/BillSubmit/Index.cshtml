@@ -537,7 +537,7 @@
                                                 <td style="font-size:smaller">Uploaded Date, Time, Uploaded By</td>
                                                 <td style="font-size:smaller">
                                                     {{SlipModel.BillSubmitDate}},
-                                                    {{SlipModel.BillReceivedAt}},
+                                                 
                                                     {{SlipModel.BillReceivedBy}}
                                                 </td>
                                             </tr>
@@ -868,20 +868,64 @@
                 $scope.SlipModel.PurchaseGroup = response.HeaderInfo.PurchaseGroup;
                 $scope.SlipModel.BoxNumber = response.HeaderInfo.BoxNumber;
 
+$(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
+document.cookie = "ReceiveID=" + $scope.SlipModel.BillReceiveID;
+toastr.success("Tracking Number '" + $scope.SlipModel.BillTrackingNo + "' Successfully Transfered to SAP System");
+$scope.IsPosted = 'Yes';
 
-                $(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
-
-                document.cookie = "ReceiveID=" + $scope.SlipModel.BillReceiveID;
-                toastr.success("Tracking Number '" + $scope.SlipModel.BillTrackingNo + "' Successfully Transfered to SAP System");
-                $scope.IsPosted = 'Yes';
-                $timeout(function () {
-                    $scope.printData();   // runs after the slip has been filled
-                    location.reload();    // reload only after printing
-                }, 500);
+$timeout(function () {      // after Angular has filled the slip
+    $scope.loading = false;
+    $scope.printData(function () {
+        window.location.replace('/VendorSelectionModule/BillSubmit/Index');
+    });
+}, 500);
 
 
             }
         };
+
+
+$scope.printData = function (done) {
+    var fileName = $scope.SlipModel.BillTrackingNo || 'BillUploadSlip';
+    var oldTitle = document.title;
+    var frame = $('<iframe style="position:fixed;width:0;height:0;border:0"></iframe>').appendTo('body')[0];
+    var doc = frame.contentWindow.document;
+    doc.open();
+    doc.write('<html><head><title>' + fileName + '</title><style>'
+        + '@@page{margin:0}'            // no browser header or footer
+        + 'body{font-family:Arial;margin:0;padding:15mm}'
+        + 'table{width:100%}td{vertical-align:top;padding:2px 8px}'
+        + '</style></head><body>'
+        + document.getElementById('VendorSlipTable').outerHTML + '</body></html>');
+    doc.close();
+    $timeout(function () {
+        // runs when the print dialog closes, whether printed or cancelled
+        frame.contentWindow.onafterprint = function () {
+            setTimeout(function () {
+                document.title = oldTitle;
+                $(frame).remove();
+                if (done) { done(); }
+            }, 100);
+        };
+        document.title = fileName;      // Chrome takes the file name from the main page
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+    }, 300);
+};
+  $scope.ShowVendorSlip = function () {
+      var match = /(?:^|; )ReceiveID=([^;]*)/.exec(document.cookie);
+      if (!match) { return stop("No uploaded bill to show."); }
+
+      $http.post('/CBPSModule/BillReceive/FindScannedDocumentInfoForBill', { billReceiveID: match[1] })
+          .success(function (res) { $scope.docList = res; });
+      $http.post('/CBPSModule/BillReceive/GetLastBillInfo', { BillReceiveID: match[1] })
+          .success(function (res) {
+              if (res.ResponseCode !== 'S201') { return stop(res.Message); }
+              showOnSlip(res.list);
+              $('#VendorSlipModal').modal('show');
+          })
+          .error(function () { stop("Could not load the slip."); });
+  };
 
         $scope.BillReceiveModel = {
             BillReceiveID: "",
