@@ -184,7 +184,7 @@ namespace SILDMS.Web.UI.Areas.SecurityModule.Controllers
         public async Task<string> GetActionPermission(string url)
         {
             string _actions = "";
-            List<SEC_Menu> _menu = (List<SEC_Menu>)Session["SEC_Menu"];
+            List<SEC_Menu> _menu = (List<SEC_Menu>)Session["SEC_VendorMenu"];
             string _parentMenuID = _menu.Where(ob => ob.MenuUrl.ToLower() == url.ToLower()).FirstOrDefault().MenuID;
             if (!string.IsNullOrEmpty(_parentMenuID))
             {

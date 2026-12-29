@@ -19,7 +19,7 @@ namespace SILDMS.Web.UI.Areas.VendorSelectionModule.Controllers
 
         private readonly IVendorBillUploadList _iVendorBillUploadList;
         private ValidationResult _respStatus;
-        private readonly ILocalizationService _localizationService;
+ 
         private readonly string _userId;
 
 

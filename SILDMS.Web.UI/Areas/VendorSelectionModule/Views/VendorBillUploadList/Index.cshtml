@@ -5,144 +5,100 @@
 <div class="box box-primary box-body" ng-controller="billReceiveForParkingCtrl">
     <div class="box-header with-border">
         <i class="fa fa-list-alt"></i>
-        <h3 class="box-title">Bill Parking List</h3>
+        <h3 class="box-title">Vendor Bill List</h3>
 
-        <div class="box-tools pull-right">
-            <div class="input-group" style="width:250px">
-                <input type="text" class="form-control" ng-model="pagingInfo.search" data-ng-keydown="emptyCheck($event)" style="height:34px" placeholder="Global Search..">
-                <span class="input-group-btn">
-                    <button class="btn btn-default" ng-click="search()" type="button"><i class="fa fa-search"></i></button>
-                </span>
-            </div>
-        </div>
+       
     </div>
-
 
     <div class="box-body">
         <div class="row table-responsive">
-
-            <h5 class="pull-right"
-                style="padding-right:3px;margin-top:0px;margin-bottom:3px">
+            <h5 class="pull-right" style="padding-right:3px;margin-top:0;margin-bottom:3px">
                 Showing
                 {{pagingInfo.totalItems == 0 ? 0 : ((pagingInfo.page - 1) * pagingInfo.itemsPerPage) + 1}}
                 -
-                {{(((pagingInfo.page - 1) * pagingInfo.itemsPerPage) + pagingInfo.itemsPerPage) >= pagingInfo.totalItems
-                ? pagingInfo.totalItems
-                : (((pagingInfo.page - 1) * pagingInfo.itemsPerPage) + pagingInfo.itemsPerPage)}}
+                {{pagingInfo.page * pagingInfo.itemsPerPage >= pagingInfo.totalItems ? pagingInfo.totalItems : pagingInfo.page * pagingInfo.itemsPerPage}}
                 of {{pagingInfo.totalItems}} results
             </h5>
 
-            <table class="table table-condensed table-bordered table-striped table-hover"
-                   style="font-size:smaller">
-
+            <table class="table table-condensed table-bordered table-striped table-hover" style="font-size:smaller">
                 <thead>
+                    <!-- Title Row -->
                     <tr>
-                        <th ng-click="sort('BillTrackingNo')">
-                            Bill Tracking No
-                            <span ng-show="pagingInfo.sortBy == 'BillTrackingNo' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'BillTrackingNo' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
+                        <th ng-repeat="col in columns" ng-click="sort(col.key)" style="cursor:pointer">
+                            {{col.title}}
+                            <span ng-show="pagingInfo.sortBy == col.key" class="fa"
+                                  ng-class="pagingInfo.reverse ? 'fa-caret-up' : 'fa-caret-down'"></span>
                         </th>
+                        <th class="text-center">Action</th>
+                    </tr>
 
-                        <th ng-click="sort('PONo')">
-                            PO No.
-                            <span ng-show="pagingInfo.sortBy == 'PONo' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'PONo' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
+                    <!-- Wildcard Search Row -->
+                    <tr>
+                        <th colspan="7">
+                            <div class="input-group" style="width:100%">
+                                <input type="text"
+                                       class="form-control input-sm"
+                                       placeholder="Wildcard search... (Tracking, PO, Invoice, Date, Amount, Status)"
+                                       ng-model="pagingInfo.search"
+                                       ng-keydown="emptyCheck($event)"
+                                       ng-model-options="{ debounce: 400 }"
+                                       ng-change="search()" />
+                                @*<span class="input-group-btn">
+                                    <button class="btn btn-sm btn-default" ng-click="search()" title="Search">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-default" ng-click="clearSearch()" title="Clear">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </span>*@
+                            </div>
                         </th>
-
-                        <th ng-click="sort('InvoiceNo')">
-                            Invoice No.
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceNo' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceNo' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
-                        </th>
-
-                        <th ng-click="sort('InvoiceDate')">
-                            Invoice Date
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceDate' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceDate' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
-                        </th>
-
-                        <th ng-click="sort('BillSubmitDate')">
-                            Bill Submit Date
-                            <span ng-show="pagingInfo.sortBy == 'BillSubmitDate' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'BillSubmitDate' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
-                        </th>
-
-                        <th ng-click="sort('InvoiceAmt')">
-                            Invoice Amount
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceAmt' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'InvoiceAmt' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
-                        </th>
-
-                        <th ng-click="sort('Status')">
-                            Status
-                            <span ng-show="pagingInfo.sortBy == 'Status' && !pagingInfo.reverse"
-                                  class="fa fa-caret-down"></span>
-                            <span ng-show="pagingInfo.sortBy == 'Status' && pagingInfo.reverse"
-                                  class="fa fa-caret-up"></span>
-                        </th>
-                        <th>
-                            Action
-
-                        </th>
+                        <th></th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td colspan="5" class="text-right">
-                            <b>Total Invoice Amt.</b>
-                        </td>
-                        <td class="text-right">
-                            <b>{{InvoiceAmtTotal | number:2}}</b>
-                        </td>
-                        <td></td>
-                    </tr>
+                    <tr ng-repeat="item in billCollection"
+                        ng-class="{'danger': item.Status == 0}">
 
-                    <tr ng-repeat="item in billCollection">
-                        <td>{{item.BillTrackingNo}}</td>
-                        <td>{{item.PONo}}</td>
-                        <td>{{item.InvoiceNo}}</td>
-                        <td>{{item.InvoiceDate}}</td>
-                        <td>{{item.BillSubmitDate}}</td>
-                        <td class="text-right">
-                            {{item.InvoiceAmt | number:2}}
-                        </td>
-                        <td>{{item.Status}}</td>
+                        <td style="text-align:center">{{item.BillTrackingNo}}</td>
+                        <td style="text-align:center">{{item.PONo}}</td>
+                        <td style="text-align:left">{{item.InvoiceNo}}</td>
+                        <td style="text-align:center">{{item.InvoiceDate}}</td>
+                        <td style="text-align:center">{{item.BillSubmitDate}}</td>
+                        <td class="text-right">{{item.InvoiceAmt | number:2}}</td>
+
+                        <td class="col-md-3"style="text-align:left">{{item.Remarks}}</td>
+
                         <td class="text-center">
-                            <!-- Status 1: View Only -->
-                            <button type="button"
-                                    class="btn btn-xs btn-info"
-                                    ng-if="item.Status == 1"
-                                    ng-click="viewBill(item)">
-                                <i class="fa fa-eye"></i> View
-                            </button>
 
-                            <!-- Other Statuses: Edit and Delete -->
-                            <span ng-if="item.Status != 1">
-                                <button type="button"
-                                        class="btn btn-xs btn-primary"
+                            <!-- View for Status 0 or 1 -->
+                            <span ng-if="item.Status == 0 || item.Status == 1">
+                                <button type="button" class="btn btn-xs btn-info"
+                                        ng-click="viewBill(item)">
+                                    <i class="fa fa-eye"></i> View
+                                </button>
+
+                                <span ng-if="item.Status == 0"
+                                  
+                                      style="margin-left:3px;">
+                                    (Rejected)
+                                </span>
+                            </span>
+
+                            <!-- Edit and Delete for other statuses -->
+                            <span ng-if="item.Status != 0 && item.Status != 1">
+                                <button type="button" class="btn btn-xs btn-primary"
                                         ng-click="editBill(item)">
                                     <i class="fa fa-edit"></i> Edit
                                 </button>
 
-                                <button type="button"
-                                        class="btn btn-xs btn-danger"
+                                <button type="button" class="btn btn-xs btn-danger"
                                         ng-click="deleteBill(item)">
                                     <i class="fa fa-trash"></i> Delete
                                 </button>
                             </span>
+
                         </td>
                     </tr>
                 </tbody>
@@ -158,8 +114,7 @@
                 boundary-links="true"
                 rotate="true"
                 force-ellipses="true"
-                ng-change="selectPage()">
-            </ul>
+                ng-change="selectPage()"></ul>
         </div>
 
         <div ng-if="pagingInfo.totalItems <= 0" class="text-center">
@@ -167,57 +122,11 @@
         </div>
     </div>
 
-
     <div class="row">
         <div class="col-lg-6"></div>
         <div class="col-lg-6">
             <div class="form-group has-warning pull-right">
-                <label class="control-label"><i class="fa fa-square"></i> <span style="color:#000; font-weight:normal"> Back Process Data</span> </label>
-            </div>
-        </div>
-    </div>
-
-
- 
-
-
-
-    <div id="ConfirmationModal" class="modal fade" data-backdrop="static">
-        <div class="modal-dialog modal-sm">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4>Confirmation!</h4>
-                </div>
-                <div class="modal-body">
-                    Are you sure to revert the tracking <b>{{BillTrackingNoBack}}</b> ?<br />
-                    <textarea class="form-control" ng-model="RevertReason" placeholder="Reason of Reversion"></textarea>
-                    <label ng-show="loading" class="pull-right label label-info">Please Wait,Back Processing in Progress...</label>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" ng-show="!loading" ng-click="backConfirm(BillTrackingNoBack,RevertReason)" ng-disabled="RevertReason==''" class="btn btn-danger">Yes</button>
-                    <button type="button" ng-show="!loading" class="btn btn-primary" data-dismiss="modal" aria-hidden="true">No</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="ErrorModal" class="modal fade" data-backdrop="static">
-        <div class="modal-dialog modal-sm">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4>{{ErrorTitle}}</h4>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <h5>Mismatch Bills</h5>
-                            <span ng-repeat="item in mismatchedBills">{{item + '; '}}</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-dismiss="modal" aria-hidden="true">Close</button>
-                </div>
+                <label class="control-label"><i class="fa fa-square"></i> <span style="color:#000;font-weight:normal">Back Process Data</span></label>
             </div>
         </div>
     </div>
@@ -229,112 +138,94 @@
             </div>
         </div>
     </div>
-
 </div>
 
-<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.intellisense.js"></script>
-<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.initiate.js"></script>
-<script type="text/javascript" src="~/Resources/dynamsoft.webtwain.config.js"></script>
-<script type="text/javascript" src="~/Areas/CBPSModule/Scripts/JSServices/SAPBAPIService.js"></script>
-
 <script type="text/javascript">
-    app.controller('billReceiveForParkingCtrl', ['$scope', '$http', 'BAPILink', function ($scope, $http, BAPILink) {
+    app.controller('billReceiveForParkingCtrl', ['$scope', '$http', function ($scope, $http) {
 
-        var qrStr = window.location.search.substring(1);
-        var qrStrVariables = qrStr.split('=');
-        var benchInfo = qrStrVariables[1];
+        var benchInfo = window.location.search.substring(1).split('=')[1];
 
-        var userID = 0;
-        if (!angular.isUndefined('@Session["UserID"]') || ('@Session["UserID"]' != '')) {
-            userID = '@Session["UserID"]';
-        }
+        $scope.columns = [
+            { key: 'BillTrackingNo', title: 'Bill Tracking No' },
+            { key: 'PONo', title: 'PO No.' },
+            { key: 'InvoiceNo', title: 'Invoice No.' },
+            { key: 'InvoiceDate', title: 'Invoice Date' },
+            { key: 'BillSubmitDate', title: 'Bill Submit Date' },
+            { key: 'InvoiceAmt', title: 'Invoice Amount' },
+            { key: 'Remarks', title: 'Remarks' }
+        ];
+
         $scope.billCollection = [];
-        $scope.isDocSelected = false;
-        $scope.BillTrackingNo = '';
-
         $scope.pagingInfo = {
             benchInfo: benchInfo,
             page: 1,
-            itemsPerPage: 50,
+            itemsPerPage: 5,
             search: '',
             sortBy: 'RemainingDays',
             reverse: false,
             totalItems: 0
         };
 
-        var loadBillForReceive = function () {
+        function loadBills() {
             $scope.loading = true;
             $http.get('/VendorSelectionModule/VendorBillUploadList/GetUploadedBill', { params: $scope.pagingInfo })
-                .then(
-                function (response) {
+                .then(function (response) {
                     $scope.loading = false;
                     $scope.billCollection = response.data.result;
                     $scope.pagingInfo.totalItems = response.data.totalItems;
                     $scope.InvoiceAmtTotal = response.data.InvoiceAmtTotal;
-                },
-                function () {
+                }, function () {
                     $scope.loading = false;
                     $scope.billCollection = [];
                     $scope.pagingInfo.totalItems = 0;
-                    $scope.InvoiceAmtTotal = 0.00;
+                    $scope.InvoiceAmtTotal = 0;
                 });
-        };
+        }
 
-        loadBillForReceive();
-
-        $scope.selectPage = function () {
-            loadBillForReceive();
-        };
+        $scope.selectPage = loadBills;
 
         $scope.search = function () {
             $scope.pagingInfo.page = 1;
-            loadBillForReceive();
-        }
+            loadBills();
+        };
+
+        $scope.clearSearch = function () {
+            $scope.pagingInfo.search = '';
+            $scope.search();
+        };
+
+        $scope.emptyCheck = function (e) {
+            if (e.which === 13) { $scope.search(); }
+        };
 
         $scope.sort = function (sortBy) {
-            if (sortBy === $scope.pagingInfo.sortBy) {
-                $scope.pagingInfo.reverse = !$scope.pagingInfo.reverse;
-            } else {
-                $scope.pagingInfo.sortBy = sortBy;
-                $scope.pagingInfo.reverse = true;
-            }
-            $scope.pagingInfo.page = 1;
-            loadBillForReceive();
+            $scope.pagingInfo.reverse = sortBy === $scope.pagingInfo.sortBy ? !$scope.pagingInfo.reverse : true;
+            $scope.pagingInfo.sortBy = sortBy;
+            $scope.search();
         };
 
-        $scope.toggleSelectBill = function (_billTrackingNo, _remarks, _backReason, _isBacked, _backRemarks) {
-            $scope.isDocSelected = false;
+        function openBill(row) {
+            location.href = '/VendorSelectionModule/EditBill?trackingNo='
+                + encodeURIComponent(row.BillTrackingNo) + '&status=' + row.Status;
+        }
+        $scope.viewBill = openBill;   // status 1 opens as view only
+        $scope.editBill = openBill;
 
-            if (!angular.isUndefined(DWObjectLargeViewer)) {
-                DWObjectLargeViewer.RemoveAllImages();
-            }
-
-            $scope.remarks = '';
-            $scope.BackReason = '';
-            $scope.ReceiveRemarks = '';
-
-
-            $scope.remarks = _remarks;
-
-            $scope.BackReason = _backReason;
-            $scope.BillTrackingNo = _billTrackingNo;
-            $scope.ReceiveRemarks = _backRemarks;
-
-            $http.post('/CBPSModule/BillReceive/FindReceivedBill',
-            { BillTrackingNo: _billTrackingNo })
-            .success(function (response) {
-                $scope.DocumentsCollection = response.docList;
-                $scope.loading = false;
-            }).error(function () {
-                $scope.loading = false;
-            });
-
-            $('#DetailViewModal').modal('show');
+        $scope.deleteBill = function (row) {
+            if (!confirm('Delete bill ' + row.BillTrackingNo + '?')) { return; }
+            $scope.loading = true;
+            $http.post('/VendorSelectionModule/BillSubmit/DeleteBill', { trackingNo: row.BillTrackingNo })
+                .then(function (response) {
+                    $scope.loading = false;
+                    if (!response.data.Success) { toastr.error(response.data.Message); return; }
+                    toastr.success('Bill deleted');
+                    loadBills();
+                }, function () {
+                    $scope.loading = false;
+                    toastr.error('Delete failed');
+                });
         };
 
-      
-
-
-     
+        loadBills();
     }]);
 </script>

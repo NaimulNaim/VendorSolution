@@ -1,4 +1,5 @@
-﻿using SILDMS.Model.CBPSModule;
+﻿using Microsoft.Practices.EnterpriseLibrary.Data;
+using SILDMS.Model.CBPSModule;
 using SILDMS.Model.DocScanningModule;
 using SILDMS.Service.AutoValueSetup;
 using SILDMS.Service.BillSubmit;
@@ -10,6 +11,8 @@ using SILDMS.Web.UI.Areas.SecurityModule.Models;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data.SqlClient;
+using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -27,6 +30,8 @@ namespace SILDMS.Web.UI.Areas.VendorSelectionModule.Controllers
         {
             return View();
         }
+
+    
 
 
         private readonly ILocalizationService _localizationService;
@@ -249,7 +254,158 @@ namespace SILDMS.Web.UI.Areas.VendorSelectionModule.Controllers
         {
             return Json(new { Success = false, Message = message });
         }
-    
 
-}
+
+
+
+
+
+
+        // Paste these members inside your BillSubmitController class.
+        // Add at the top of the file if missing:
+        // using System.Collections.Generic; using System.Data; using System.Data.SqlClient; using System.Linq;
+        // using Microsoft.Practices.EnterpriseLibrary.Data;   (same namespaces your data class uses)
+
+      
+        private static DataTable Exec(string proc, out DataSet ds, params object[] nameValue)
+        {
+            var db = new DatabaseProviderFactory().CreateDefault();
+            using (var cmd = db.GetStoredProcCommand(proc))
+            {
+                for (int i = 0; i < nameValue.Length; i += 2)
+                {
+                    var p = cmd.CreateParameter();
+                    p.ParameterName = (string)nameValue[i];
+                    p.Value = nameValue[i + 1] ?? DBNull.Value;
+                    cmd.Parameters.Add(p);
+                }
+                ds = db.ExecuteDataSet(cmd);
+                return ds.Tables.Count > 0 ? ds.Tables[0] : null;
+            }
+        }
+
+        private static List<Dictionary<string, object>> Rows(DataTable t)
+        {
+            return t.Rows.Cast<DataRow>()
+                .Select(r => t.Columns.Cast<DataColumn>()
+                    .ToDictionary(c => c.ColumnName, c => r[c] == DBNull.Value ? null : r[c]))
+                .ToList();
+        }
+
+        private JsonResult SafeFail(Exception ex)
+        {
+            var sql = ex as SqlException;
+            System.Diagnostics.Trace.TraceError(ex.ToString());   // use your own logger
+            return Json(new { Success = false, Message = sql != null && sql.Number >= 50000 ? sql.Message : "Something went wrong." },
+                JsonRequestBehavior.AllowGet);
+        }
+
+        // TODO: check that UserID may access this bill in the four actions below
+
+        [Authorize, HttpGet]
+        public JsonResult GetBillForEdit(string trackingNo)
+        {
+            try
+            {
+                DataSet ds;
+                var header = Exec("CBPS_Bill_GetForEdit", out ds, "@TrackingNo", trackingNo);
+                return Json(new { Success = true, Header = Rows(header)[0], Documents = Rows(ds.Tables[1]) },
+                    JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex) { return SafeFail(ex); }
+        }
+
+        [Authorize, HttpPost]
+        public JsonResult AddPendingDocuments(string billReceiveId, string[] docPropertyIds)
+        {
+            try
+            {
+                DataSet ds;
+                var docs = docPropertyIds.Select(id => Rows(Exec("CBPS_BillDoc_AddPending", out ds,
+                    "@BillReceiveID", billReceiveId, "@DocPropertyID", id,
+                    "@SetBy", UserID, "@UploaderIP", GetIPAddress.LocalIPAddress()))[0]).ToList();
+
+                foreach (var doc in docs)
+                {
+                    try
+                    {
+                        FolderGenerator.MakeFTPDir(Convert.ToString(doc["ServerIP"]), Convert.ToString(doc["ServerPort"]),
+                            Convert.ToString(doc["FileServerUrl"]), Convert.ToString(doc["FtpUserName"]),
+                            Convert.ToString(doc["FtpPassword"]));
+                    }
+                    catch (Exception) { /* folder already exists */ }
+                }
+                return Json(new { Success = true, Documents = docs });
+            }
+            catch (Exception ex) { return SafeFail(ex); }
+        }
+
+        public class BillEditModel
+        {
+            public string BillReceiveID { get; set; }
+            public string InvoiceNo { get; set; }
+            public decimal InvoiceAmt { get; set; }
+            public DateTime InvoiceDate { get; set; }
+            public string Mushak { get; set; }
+            public decimal MushakAmount { get; set; }
+            public DateTime? MushakDate { get; set; }
+            public string InvoicingPartyCode { get; set; }
+            public string InvoicingPartyName { get; set; }
+            public string Remarks { get; set; }
+        }
+
+        [Authorize, HttpPost]
+        public JsonResult UpdateBill(BillEditModel model, string newIds, string removeIds)
+        {
+            try
+            {
+                if (!ModelState.IsValid || model.InvoiceAmt <= 0 || model.InvoiceDate > DateTime.Today
+                    || model.MushakDate > DateTime.Today)
+                    return Fail("Please check the amount and dates.");
+
+                DataSet ds;
+                var slip = Exec("CBPS_Bill_Update", out ds,
+                    "@BillReceiveID", model.BillReceiveID, "@InvoiceNo", model.InvoiceNo,
+                    "@InvoiceAmt", model.InvoiceAmt, "@InvoiceDate", model.InvoiceDate,
+                    "@Mushak", model.Mushak, "@MushakAmount", model.MushakAmount,
+                    "@MushakDate", model.MushakDate, "@InvoicingPartyCode", model.InvoicingPartyCode,
+                    "@InvoicingPartyName", model.InvoicingPartyName, "@Remarks", model.Remarks,
+                    "@NewIds", newIds ?? "", "@RemoveIds", removeIds ?? "", "@UserName", UserID);
+                return Json(new { Success = true, Header = Rows(slip).FirstOrDefault() });
+            }
+            catch (Exception ex) { return SafeFail(ex); }
+        }
+
+
+        [Authorize, HttpGet]
+        public ActionResult ViewDocument(string billId, string documentId)
+        {
+            DataSet ds;
+            var t = Exec("CBPS_BillDoc_GetFile", out ds, "@BillReceiveID", billId, "@DocumentID", documentId);
+            if (t.Rows.Count == 0) return HttpNotFound();
+            var r = t.Rows[0];
+
+            var url = string.Format("ftp://{0}:{1}/{2}/{3}.{4}", r["ServerIP"], r["ServerPort"],
+                r["FileServerUrl"].ToString().Trim('/'), documentId, r["FileExtension"]);
+
+            using (var client = new WebClient())
+            {
+                client.Credentials = new NetworkCredential(r["FtpUserName"].ToString(), r["FtpPassword"].ToString());
+                return File(client.DownloadData(url), "application/pdf");
+            }
+        }
+
+        public JsonResult DeleteBill(string trackingNo)
+        {
+            try
+            {
+                DataSet ds;
+                Exec("CBPS_Bill_Delete", out ds, "@TrackingNo", trackingNo, "@UserName", UserID);
+                return Json(new { Success = true });
+            }
+            catch (Exception ex) { return SafeFail(ex); }
+        }
+
+
+    }
 }
