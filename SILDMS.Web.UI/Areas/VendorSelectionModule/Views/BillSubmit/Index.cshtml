@@ -302,8 +302,16 @@
                                      ng-repeat="docProperty in docPropertyForSpecificDocType | filter:{IsSelected:true}">
 
                                     <label>{{docProperty.DocPropertyName}}</label>
-                                    <input type="file" accept=".pdf" class="form-control" style="padding-bottom:33px;"
-                                           id="docFile_{{docProperty.DocPropertyID}}" />
+                                    <div style="display:flex;align-items:center;gap:10px">
+                                        <input type="file" accept=".pdf" class="form-control" style="flex:1;min-width:0;padding-bottom:33px;"
+                                               id="docFile_{{docProperty.DocPropertyID}}" />
+
+                                        <button type="button" class="btn btn-sm btn-primary" style="flex:0 0 auto"
+                                                data-target="docFile_{{docProperty.DocPropertyID}}"
+                                                onclick="DocScanner.open(this.getAttribute('data-target'))">
+                                            <i class="fa fa-camera"></i> Scan
+                                        </button>
+                                    </div>
 
                                     <div ng-if="docProperty.DocumentID"
                                          style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
@@ -545,7 +553,7 @@
                                 </div>
 
 
-                             
+
                             </div>
                         </div>
                     </div>
@@ -590,11 +598,11 @@
 
         $scope.documents = [];
 
-    
 
- 
 
-     
+
+
+
 
         $scope.SetCurrentDate = function () {
             var today = new Date();
@@ -631,7 +639,7 @@
         }
 
 
-     
+
 
         $scope.IsPosted = 'No';
 
@@ -706,7 +714,7 @@
                 ["#txtCompany", "Company required"],
                 ["#txtInvoiceNumber", "Invoice Number required"],
                 ["#InvoiceDateID", "Invoice Date required"],
-    /*            ["#ddInvoiceCurrency", "Please select Invoice Currency"],*/
+                /*            ["#ddInvoiceCurrency", "Please select Invoice Currency"],*/
                 ["#Mushak", "Mushak Number required"],
                 ["#MushakAmount", "Musak Amount required"],
                 ["#txtInvoicingParty", "Invoice party required"]
@@ -871,7 +879,7 @@
                     location.reload();    // reload only after printing
                 }, 500);
 
-              
+
             }
         };
 
@@ -1048,55 +1056,55 @@
                 //        return;
                 //    }
 
-                  /*  if (data === "PO200") {*/
+                /*  if (data === "PO200") {*/
                 $http.post('/VendorSelectionModule/BillSubmit/GetPOInfo', { poNumber: $scope.BillReceiveModel.PONo })
-                            .success(function (response) {
+                    .success(function (response) {
 
-                                if (response.respStatus == null) {
-                                    $scope.loading = false;
-                                    $scope.BillReceiveModel.PONo = response.poHeaders.PONo;
-                                    $scope.BillReceiveModel.POType = response.poHeaders.POType;
+                        if (response.respStatus == null) {
+                            $scope.loading = false;
+                            $scope.BillReceiveModel.PONo = response.poHeaders.PONo;
+                            $scope.BillReceiveModel.POType = response.poHeaders.POType;
 
-                                    $scope.BillReceiveModel.PODate = response.poHeaders.PODate;
-                                    $scope.BillReceiveModel.VendorCode = response.poHeaders.VendorCode;
-                                    $scope.BillReceiveModel.VendorName = response.poHeaders.VendorName;
+                            $scope.BillReceiveModel.PODate = response.poHeaders.PODate;
+                            $scope.BillReceiveModel.VendorCode = response.poHeaders.VendorCode;
+                            $scope.BillReceiveModel.VendorName = response.poHeaders.VendorName;
 
-                                    if (!response.poHeaders.isSelected) {
-                                        $scope.BillReceiveModel.InvoicingPartyCode = response.poHeaders.VendorCode;
-                                        $scope.BillReceiveModel.InvoicingPartyName = response.poHeaders.VendorName;
-                                    }
-                                    else {
-                                        $scope.BillReceiveModel.InvoicingPartyCode = "";
-                                        $scope.BillReceiveModel.InvoicingPartyName = "";
-                                    }
+                            if (!response.poHeaders.isSelected) {
+                                $scope.BillReceiveModel.InvoicingPartyCode = response.poHeaders.VendorCode;
+                                $scope.BillReceiveModel.InvoicingPartyName = response.poHeaders.VendorName;
+                            }
+                            else {
+                                $scope.BillReceiveModel.InvoicingPartyCode = "";
+                                $scope.BillReceiveModel.InvoicingPartyName = "";
+                            }
 
-                                    $scope.BillReceiveModel.isSelected = response.poHeaders.isSelected;
-                                    $scope.BillReceiveModel.CompanyCode = response.poHeaders.CompanyCode;
-                                    $scope.BillReceiveModel.CompanyName = response.poHeaders.CompanyName;
+                            $scope.BillReceiveModel.isSelected = response.poHeaders.isSelected;
+                            $scope.BillReceiveModel.CompanyCode = response.poHeaders.CompanyCode;
+                            $scope.BillReceiveModel.CompanyName = response.poHeaders.CompanyName;
 
-                                    $scope.BillReceiveModel.DocCategoryCode = response.poHeaders.DocCategoryCode;
-                                    $scope.BillReceiveModel.DocCategoryID = response.poHeaders.DocCategoryID;
-                                    $scope.BillReceiveModel.DocCategoryName = response.poHeaders.DocCategoryName;
+                            $scope.BillReceiveModel.DocCategoryCode = response.poHeaders.DocCategoryCode;
+                            $scope.BillReceiveModel.DocCategoryID = response.poHeaders.DocCategoryID;
+                            $scope.BillReceiveModel.DocCategoryName = response.poHeaders.DocCategoryName;
 
-                                    $scope.BillReceiveModel.DocTypeID = response.poHeaders.DocTypeID;
-                                    $scope.BillReceiveModel.DocTypeName = response.poHeaders.DocTypeName;
+                            $scope.BillReceiveModel.DocTypeID = response.poHeaders.DocTypeID;
+                            $scope.BillReceiveModel.DocTypeName = response.poHeaders.DocTypeName;
 
-                                    $scope.BillReceiveModel.OwnerLevelID = response.poHeaders.OwnerLevelID;
-                                    $scope.BillReceiveModel.LevelName = response.poHeaders.LevelName;
+                            $scope.BillReceiveModel.OwnerLevelID = response.poHeaders.OwnerLevelID;
+                            $scope.BillReceiveModel.LevelName = response.poHeaders.LevelName;
 
-                                    $scope.BillReceiveModel.OwnerID = response.poHeaders.OwnerID;
-                                    $scope.BillReceiveModel.OwnerName = response.poHeaders.OwnerName;
-                                    $scope.docPropertyForSpecificDocType = response.poHeaders.DocProperties;
-                                }
-                                else {
-                                    $scope.loading = false;
-                                    toastr.error(response.respStatus.Message);
-                                }
+                            $scope.BillReceiveModel.OwnerID = response.poHeaders.OwnerID;
+                            $scope.BillReceiveModel.OwnerName = response.poHeaders.OwnerName;
+                            $scope.docPropertyForSpecificDocType = response.poHeaders.DocProperties;
+                        }
+                        else {
+                            $scope.loading = false;
+                            toastr.error(response.respStatus.Message);
+                        }
 
-                            }).error(function (response) {
-                                $scope.loading = false;
-                                toastr.error(response.respStatus.Message);
-                            });
+                    }).error(function (response) {
+                        $scope.loading = false;
+                        toastr.error(response.respStatus.Message);
+                    });
 
                 /*    }*/
 
@@ -1236,3 +1244,9 @@
     });
 
 </script>
+
+
+<script async src="https://docs.opencv.org/4.8.0/opencv.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+@Html.Partial("~/Views/TechnicalQuotation/_DocumentScanner.cshtml")
