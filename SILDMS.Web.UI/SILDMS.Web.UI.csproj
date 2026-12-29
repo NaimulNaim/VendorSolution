@@ -1471,6 +1471,7 @@
     <Content Include="Views\VendorRegistration\Index.cshtml" />
     <Content Include="Views\VendorRegistration\Temporary.cshtml" />
     <Content Include="Views\VendorRegistrationUpdate\Index.cshtml" />
+    <Content Include="Views\TechnicalQuotation\_DocumentScanner.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

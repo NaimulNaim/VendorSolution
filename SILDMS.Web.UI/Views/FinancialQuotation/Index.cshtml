@@ -1169,10 +1169,10 @@
                                 <div class="tq-field">
                                     <label>Quotation Qty<span class="req">*</span></label>
                                     <div class="tq-pair">
-                                        <input type="text" class="form-control text-right"
+                                        <input type="text" class="form-control text-right" id="QuotationQty"
                                                ng-model="FinancialQuotationDetail.QuotationQty"
                                                three-decimals />
-                                        <select class="form-control tq-unit"
+                                        <select class="form-control tq-unit" id="QuotationQtyUnit"
                                                 ng-model="FinancialQuotationDetail.QuotationQtyUnit"
                                                 ng-change="syncPriceUnit()"
                                                 ng-required="true"
@@ -1244,13 +1244,13 @@
                                     </div>
                                     <div class="tq-field">
                                         <label>Per<span class="req">*</span></label>
-                                        <input type="number" class="form-control text-right"
+                                        <input type="number" class="form-control text-right" id="Per"
                                                ng-model="FinancialQuotationDetail.Per"
                                                ng-init="FinancialQuotationDetail.Per=1" />
                                     </div>
                                     <div class="tq-field">
                                         <label>Unit<span class="req">*</span></label>
-                                        <select class="form-control"
+                                        <select class="form-control" id="PriceUnit"
                                                 ng-model="FinancialQuotationDetail.PriceUnit"
                                                 ng-disabled="true"
                                                 ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
@@ -1275,7 +1275,7 @@
                                 </div>
                                 <div class="tq-field">
                                     <label>Shipment Mode<span class="req">*</span></label>
-                                    <select class="form-control" ng-model="FinancialQuotationDetail.ShipmentMode">
+                                    <select class="form-control" id="ShipmentMode" ng-model="FinancialQuotationDetail.ShipmentMode">
                                         <option value="">--Select--</option>
                                         <option value="AIR">Air</option>
                                         <option value="SEA">Sea</option>
@@ -1294,7 +1294,7 @@
                                 </div>
                                 <div class="tq-field">
                                     <label>Payment Mode<span class="req">*</span></label>
-                                    <select class="form-control" ng-model="FinancialQuotationDetail.PaymentMode"
+                                    <select class="form-control" id="PaymentMode" ng-model="FinancialQuotationDetail.PaymentMode"
                                             ng-options="p.MasterDataValue for p in PaymentModeList track by p.MasterDataValue">
                                         <option value="" style="display:none">---</option>
                                     </select>
@@ -1470,10 +1470,10 @@
                                 <div class="tq-field">
                                     <label>Quotation Qty<span class="req">*</span></label>
                                     <div class="tq-pair">
-                                        <input type="text" class="form-control text-right"
+                                        <input type="text" class="form-control text-right" id="QuotationQty"
                                                ng-model="FinancialQuotationDetail.QuotationQty"
                                                three-decimals />
-                                        <select class="form-control tq-unit"
+                                        <select class="form-control tq-unit" id="QuotationQtyUnit"
                                                 ng-model="FinancialQuotationDetail.QuotationQtyUnit"
                                                 ng-change="syncPriceUnit()"
                                                 ng-required="true"
@@ -1546,13 +1546,13 @@
                                     </div>
                                     <div class="tq-field">
                                         <label>Per<span class="req">*</span></label>
-                                        <input type="number" class="form-control text-right"
+                                        <input type="number" class="form-control text-right" id="Per1"
                                                ng-model="FinancialQuotationDetail.Per"
                                                ng-init="FinancialQuotationDetail.Per=1" />
                                     </div>
                                     <div class="tq-field">
                                         <label>Unit<span class="req">*</span></label>
-                                        <select class="form-control"
+                                        <select class="form-control" id="PriceUnit"
                                                 ng-disabled="true"
                                                 ng-model="FinancialQuotationDetail.PriceUnit"
                                                 ng-options="i as i.Item_Code for i in ItemList track by i.Item_Code">
@@ -1728,7 +1728,15 @@
                         <span>Attach Documents</span>
                     </div>
                     <div class="tq-attach-row" style="padding-top:12px;">
-                        <input type="file" id="FileUpload1" name="FileUpload1" ng-show="lowestshowstatus == 1" />
+                        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                            <input type="file" id="FileUpload1" name="FileUpload1" ng-show="lowestshowstatus == 1" />
+                            <button type="button" class="tq-link" ng-show="lowestshowstatus == 1"
+                                    onclick="DocScanner.open('FileUpload1')"
+                                    style="background:#1d6bb8; color:#fff; border-color:#1d6bb8;">
+                                <i class="fa fa-camera"></i> Scan Document
+                            </button>
+                        </div>
+
                         <div class="tq-doc-actions" ng-show="IsDownload">
                             <span class="tq-file-name">{{MaterialInvitation.SampleDocumentID + "." + FileExtension}}</span>
                             <button type="button" class="tq-link" ng-click="openFileViewer(MaterialInvitation.SampleDocumentID, FileExtension)">
@@ -2501,21 +2509,10 @@
                 }
 
                 // Per
-                //if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
-                //    toastr.error("Per is required and must be greater than 0.");
-                //    return false;
-                //}
-
-
-                var per = $("#Per1").val();
-
-                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
+                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
-
-
-
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -2592,9 +2589,7 @@
                 }
 
                 // Per (assign an ID if not present)
-                var per = $("#Per").val();
-
-                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
+                if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
@@ -3016,9 +3011,6 @@
 
         $scope.openFileViewer = function (documentID, ext) {
             ext = (ext || '').replace(/^\./, '').toLowerCase();
-            //var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
-            //    + '?documentID=' + documentID
-            //    + '&Ext=' + ext;
             var baseUrl = '/VendorSelectionModule/TechnicalQuotation/DownloadDocument'
                 + '?documentID=' + documentID
                 + '&Ext=' + ext
@@ -3097,24 +3089,10 @@
                 }
 
                 // Per
-            
-                //    if ($("#Per").val() === "") {
-                //    toastr.error("Per is required and must be greater than 0.");
-                //    return false;
-                //}
-
-                var per = $("#Per1").val();
-
-                if (per === "" || per === null || !Number.isFinite(Number(per)) || Number(per) <= 0) {
+                if ($scope.FinancialQuotationDetail.Per === "" || parseFloat($scope.FinancialQuotationDetail.Per) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
                     return false;
                 }
-
-
-
-
-
-
 
                 // Price Unit
                 if ($("#PriceUnit").val() === "") {
@@ -3189,7 +3167,7 @@
                     toastr.error("Price is required and must be greater than 0.");
                     return false;
                 }
-                var per = $("#Per").val();
+
                 // Per (assign an ID if not present)
                 if ($("#Per").val() === "" || parseFloat($("#Per").val()) <= 0) {
                     toastr.error("Per is required and must be greater than 0.");
@@ -4132,7 +4110,7 @@
 
         $scope.lowestshowstatus = 0;
 
-        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline,status) {
+        $scope.toggleQuotationSelect = function (InvitationNumber, quotationNo, RFQDeadline, status) {
 
             $scope.RFQDeadline = RFQDeadline;
 
@@ -4154,16 +4132,17 @@
             deadlineDate.setHours(0, 0, 0, 0);
             currentDate.setHours(0, 0, 0, 0);
 
-            // Set status
-            /*  $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;*/
-
-
+            // Status-aware lock (from original): "0" = locked, "1" = editable if deadline OK
+            // When status is omitted/unknown (e.g. modal Select), fall back to deadline only
             if (status === "0") {
                 // Already selected by another vendor / locked
                 $scope.lowestshowstatus = 0;
             }
             else if (status === "1") {
                 // Editable only if deadline has not passed
+                $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
+            }
+            else {
                 $scope.lowestshowstatus = deadlineDate >= currentDate ? 1 : 0;
             }
 
@@ -4373,9 +4352,9 @@
             });
 
             if (params.InvitationNumber && params.QuotationNo && params.QuotationSendingDeadline) {
-
+                // All 3 parameters exist → call Financial quotation select
+                // InvitationNumber may carry a trailing status digit (0/1) from the dashboard
                 var invitationNumber = params.InvitationNumber.toString();
-
                 var status = invitationNumber.slice(-1);
                 var originalInvitationNumber = invitationNumber.slice(0, -1);
 
@@ -4385,11 +4364,7 @@
                     params.QuotationSendingDeadline,
                     status
                 );
-            }
-
-
-
-            else if (params.InvitationNumber && params.QuotationSendingDeadline) {
+            } else if (params.InvitationNumber && params.QuotationSendingDeadline) {
                 // Only InvitationNumber → call Invitation select
                 $scope.toggleInvitationSelect(params.InvitationNumber, params.QuotationSendingDeadline);
             }
@@ -4603,3 +4578,5 @@
 
     })
 </script>
+
+@Html.Partial("~/Views/TechnicalQuotation/_DocumentScanner.cshtml")

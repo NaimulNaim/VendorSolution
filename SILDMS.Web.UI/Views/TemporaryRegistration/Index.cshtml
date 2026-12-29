@@ -27,25 +27,32 @@
         padding-bottom: 6px;
         margin: 20px 0 14px;
     }
-    .section-heading:first-of-type { margin-top: 4px; }
+
+        .section-heading:first-of-type {
+            margin-top: 4px;
+        }
 
     /* ── Uniform label column ── */
     .field-label {
-/*        font-family: Verdana, sans-serif;*/
+        /*        font-family: Verdana, sans-serif;*/
         font-size: smaller;
         font-weight: 600;
         color: #444;
         padding-top: 7px;
         text-align: right;
     }
-   @@media (min-width: 1200px) {
-    .col-lg-2 {
-        width: 22.666667%;
+
+    @@media (min-width: 1200px) {
+        .col-lg-2 {
+            width: 22.666667%;
+        }
     }
-}
 
     /* ── Required star ── */
-    .req { color: #c0392b; margin-left: 2px; }
+    .req {
+        color: #c0392b;
+        margin-left: 2px;
+    }
 
     /* ── Inputs ── */
     .reg-card .form-control {
@@ -56,12 +63,16 @@
         border: 1px solid #ccd0d5;
         transition: border-color .2s, box-shadow .2s;
     }
-    .reg-card .form-control:focus {
-        border-color: #5d9b5e;
-        box-shadow: 0 0 0 3px rgba(93,155,94,.15);
-        outline: none;
+
+        .reg-card .form-control:focus {
+            border-color: #5d9b5e;
+            box-shadow: 0 0 0 3px rgba(93,155,94,.15);
+            outline: none;
+        }
+
+    .reg-card select.form-control {
+        height: 32px;
     }
-    .reg-card select.form-control { height: 32px; }
 
     /* ── File input ── */
     .file-wrap {
@@ -70,10 +81,11 @@
         gap: 8px;
         margin-top: 6px;
     }
-    .file-wrap input[type="file"] {
-        font-size: 11px;
-        color: #555;
-    }
+
+        .file-wrap input[type="file"] {
+            font-size: 11px;
+            color: #555;
+        }
 
     /* ── Form rows ── */
     .form-row-item {
@@ -90,11 +102,12 @@
         margin-top: 16px;
         font-family: Verdana, sans-serif;
     }
-    .already-registered h4 {
-        margin: 0;
-        font-size: 14px;
-        color: #7d4e00;
-    }
+
+        .already-registered h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #7d4e00;
+        }
 
     .small-modal {
         width: 350px;
@@ -104,6 +117,7 @@
         background: #e4e9e3 !important;
         border-bottom: 2px solid #c8d4c6;
     }
+
     .box-header .box-title {
         font-family: Verdana, sans-serif;
         font-size: 15px;
@@ -119,11 +133,12 @@
         display: flex;
         justify-content: flex-end;
     }
-    .btn-submit-row .btn {
-        font-size: 12px;
-        padding: 7px 20px;
-        border-radius: 4px;
-    }
+
+        .btn-submit-row .btn {
+            font-size: 12px;
+            padding: 7px 20px;
+            border-radius: 4px;
+        }
 
     /* ── Error messages ── */
     .field-error {
@@ -140,12 +155,13 @@
         font-family: Verdana, sans-serif;
         color: #2c3e2d;
     }
-    .email-confirm i {
-        font-size: 48px;
-        color: #5d9b5e;
-        margin-bottom: 12px;
-        display: block;
-    }
+
+        .email-confirm i {
+            font-size: 48px;
+            color: #5d9b5e;
+            margin-bottom: 12px;
+            display: block;
+        }
 </style>
 
 <div class="box box-primary box-body" ng-controller="VendorRegistrationCtrl">
@@ -165,8 +181,8 @@
 
 
         <!-- ══════════════════════════════════════
-         PANEL 1 — Main entry (p==1)
-    ══════════════════════════════════════ -->
+             PANEL 1 — Main entry (p==1)
+        ══════════════════════════════════════ -->
         <div class="col-sm-12" id="EntryHolderDiv" ng-show="p==1">
 
             <!-- ─── q=1 : New Registration ─── -->
@@ -210,7 +226,7 @@
                     </div>
                 </div>
 
-               
+
                 <div class="row form-row-item">
                     <div class="col-lg-2 col-md-3 field-label">Country</div>
                     <div class="col-lg-4 col-md-5">
@@ -819,13 +835,12 @@
                     </button>
                 </div>
             </div>
-    <!-- /q=3 -->
+            <!-- /q=3 -->
 
         </div><!-- /p=1 -->
-
         <!-- ══════════════════════════════════════
-         PANEL 2 — Check email (p===2)
-    ══════════════════════════════════════ -->
+             PANEL 2 — Check email (p===2)
+        ══════════════════════════════════════ -->
         <div class="col-sm-12" ng-show="p===2">
             <div class="email-confirm">
                 <i class="fa fa-envelope-o"></i>
@@ -836,7 +851,7 @@
 
     </div>
 
- 
+
 
     <!-- ── Confirm Modal ── -->
     <div class="modal fade" id="ConfirmModal" tabindex="-1" role="dialog">
@@ -985,7 +1000,7 @@
 
 
         $scope.ValidationCheck = function () {
-           //  Required fields validation
+            //  Required fields validation
             var errors = [];
 
             if (!$scope.PurreqDtl.Vendor.BusinessName || $scope.PurreqDtl.Vendor.BusinessName.trim() === "") {
@@ -1264,7 +1279,7 @@
             }
 
             $scope.loading = true;
-         
+
             var estYearVal = $('#EstablishedYear').val();
             $scope.PurreqDtl.Vendor.EstablishedYear = estYearVal
                 ? $scope.formatDate(estYearVal)
@@ -1629,3 +1644,5 @@
     });
 </script>
 
+
+@Html.Partial("~/Views/TechnicalQuotation/_DocumentScanner.cshtml")
