@@ -43,6 +43,7 @@ namespace SILDMS.DataAccess.VendorBillUploadList
                         billList = dt1.AsEnumerable().Select(reader => new BPS_BillSummery
                         {
                             BillTrackingNo = reader.GetString("BillTrackingNo"),
+                            Remarks = reader.GetString("Remarks"),
                             PONo = reader.GetString("PONo"),
                             InvoiceAmt = reader.GetToDecimal("InvoiceAmt"),
                             InvoiceDate = reader.GetDateTime("InvoiceDate").ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),

@@ -545,94 +545,7 @@
                                 </div>
 
 
-                                @*<div class="row" style="position:relative;padding-top:220px">
-                                    <table id="CompanySlipTable" border="0">
-                                        <thead>
-                                            <tr>
-                                                <th></th>
-                                                <th><span><label style="border:solid; font-size: large; font-weight: bold ">Box No.-{{SlipModel.BoxNumber}}</label></span></th>
-
-                                            </tr>
-                                            <tr>
-                                                <th colspan="2" style="text-align:center"><label>Bill Acknowledgement Slip (In-house Copy) - {{SlipModel.VendorType}}</label></th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            <tr>
-                                                <td style="font-size:smaller">Tracking Number</td>
-                                                <td>
-                                                    <div class="btnBarcode"></div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Purchasing Group</td>
-                                                <td style="font-size:smaller">{{SlipModel.PurchaseGroup}}</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Invoicing Party</td>
-                                                <td style="font-size:smaller">{{SlipModel.InvoicingParty}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td style="font-size:smaller">PO Number</td>
-                                                <td style="font-size:smaller">{{SlipModel.PONo}}</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Company Code & Name</td>
-                                                <td style="font-size:smaller">{{SlipModel.CompanyName}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td style="font-size:smaller">Vendor Invoice Number</td>
-                                                <td style="font-size:smaller">{{SlipModel.InvoiceNo}}</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Vendor Invoice Date</td>
-                                                <td style="font-size:smaller">{{SlipModel.InvoiceDate}}</td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Invoice Amount</td>
-                                                <td style="font-size:smaller">
-                                                    {{SlipModel.InvoiceCurrency}}
-                                                    {{SlipModel.InvoiceAmt | number : 2 }}
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td style="font-size:smaller">Payment Method Preference</td>
-                                                <td style="font-size:smaller">{{SlipModel.PreferedPayMode}}</td>
-                                            </tr>
-
-                                            <tr>
-                                                <td style="font-size:smaller">Documents Received</td>
-                                                <td style="font-size:smaller">
-                                                    <div ng-repeat="docProperty in docList">
-                                                        {{$index + 1}}. {{docProperty.DocPropertyName}}
-                                                    </div>
-                                                    <br />
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                <td style="font-size:smaller">Receive Date, Time, Place & Received By</td>
-                                                <td style="font-size:smaller">
-                                                    {{SlipModel.BillSubmitDate}},
-                                                    {{SlipModel.BillReceivedAt}},
-                                                    {{SlipModel.BillReceivedBy}}
-                                                </td>
-                                            </tr>
-
-                                        </tbody>
-
-                                        <tfoot>
-                                            <tr>
-                                                <td style="font-size:x-small">System Generated Copy, No Signature Needed</td>
-                                                <td style="font-size: x-small; text-align: right">Powered By: Square InformatiX Ltd.</td>
-                                            </tr>
-                                        </tfoot>
-
-                                    </table>
-                                </div>*@
+                             
                             </div>
                         </div>
                     </div>
@@ -648,66 +561,7 @@
         </div>
     </div>
 
-    <div id="InvoicingPartyModal" class="modal fade">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" ng-click="ResetModel()" aria-hidden="true">x</button>
-                    <h3 class="modal-title">Invoicing Parties</h3>
-                </div>
-                <div class="modal-body table-responsive">
 
-                    <table class="table table-condensed table-bordered table-striped table-hover pnlView">
-
-                        <thead>
-                            <tr>
-                                <th class="hidden">Invoicing Party Code</th>
-                                <th data-ng-click="sort('VendorNameDisplay')">Invoicing Party Name</th>
-                                <th data-ng-click="sort('OwnerName')">Company</th>
-                                <th>Action</th>
-                            </tr>
-                            <tr>
-                                <th>
-                                    <input placeholder="Search" class="input-sm form-control" data-ng-model="vendorPagingInfo.search" data-ng-keyup="vendorWildSearch($event)" />
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr ng-repeat="row in vendorDisplayedCollection">
-                                <td class="hidden">{{row.VendorCode}}</td>
-                                <td>{{row.VendorNameDisplay}}</td>
-                                <td>{{row.OwnerName}}</td>
-                                <td>
-                                    <a class="btn col-center btn-sm btn-flat btn-success" ng-href="#" ng-rel="" data-ng-click="toggleSelect(row)">Select</a>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="7" class="text-center">
-                                    <ul uib-pagination total-items="vendorPagingInfo.totalItems" ng-model="vendorPagingInfo.page" items-per-page="{{vendorPagingInfo.itemsPerPage}}"
-                                        max-size="7" boundary-links="true" rotate="true" force-ellipses="true" data-ng-change="ShowInvoicingPartyList()"></ul>
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                    <div ng-if="pagingInfo.totalItems > 0" class="text-center">
-                        <ul uib-pagination total-items="pagingInfo.totalItems" ng-model="pagingInfo.page" items-per-page="{{pagingInfo.itemsPerPage}}" max-size="7" boundary-links="true" rotate="true" force-ellipses="true" ng-change="selectPage()"></ul>
-                    </div>
-                    <div ng-if="pagingInfo.totalItems <= 0" class="text-center">
-                        NO ITEM
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <div class="col-sm-12 col-md-12 col-lg-12">
-                        <div class="form-group">
-                            <button type="button" class="btn btn-default" data-dismiss="modal" ng-click="ResetModel()">Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
 <script type="text/javascript" src="~/Resources/dynamsoft.webtwain.intellisense.js"></script>
@@ -736,82 +590,11 @@
 
         $scope.documents = [];
 
-        $scope.ShowInvoicingPartyList = function (model) {
-            console.log($scope.BillReceiveModel);
-            $http.post('/CBPSModule/VendorSetup/GetAllVendors', {
+    
 
-                vendorId: "",
-                ownerId: $scope.BillReceiveModel.OwnerID,
-                vendorType: "AllVendors",
-                page: $scope.vendorPagingInfo.page,
-                itemsPerPage: $scope.vendorPagingInfo.itemsPerPage,
-                sortBy: $scope.vendorPagingInfo.sortBy,
-                reverse: $scope.vendorPagingInfo.reverse,
-                search: $scope.vendorPagingInfo.search
+ 
 
-            })
-                .success(function (response) {
-                    $scope.vendorList = response.vendors;
-                    $scope.vendorDisplayedCollection = [].concat($scope.vendorList);
-                    $scope.vendorPagingInfo.totalItems = $scope.vendorList[0].TotalPages;
-                    $scope.loading = false;
-                })
-                .error(function () {
-                    $scope.loading = false;
-                });
-
-
-            $('#InvoicingPartyModal').modal('show');
-        };
-
-
-        $scope.toggleSelect = function (tableRow) {
-            $scope.BillReceiveModel.InvoicingPartyCode = tableRow.VendorCode;
-            $scope.BillReceiveModel.InvoicingPartyName = tableRow.VendorNameDisplay;
-
-            $('#InvoicingPartyModal').modal('hide');
-        };
-
-        $scope.sort = function (sortBy) {
-            if (sortBy === $scope.vendorPagingInfo.sortBy) {
-                $scope.vendorPagingInfo.reverse = !$scope.pagingInfo.reverse;
-            } else {
-                $scope.vendorPagingInfo.sortBy = sortBy;
-                $scope.vendorPagingInfo.reverse = false;
-            }
-            $scope.vendorPagingInfo.page = 1;
-            $scope.ShowInvoicingPartyList();
-        };
-
-        $scope.vendorWildSearch = function () {
-            if ($scope.vendorPagingInfo.search.length > 2 || $scope.vendorPagingInfo.search.length === 0) {
-                $scope.ShowInvoicingPartyList();
-            }
-        }
-
-        $scope.selectPage = function () {
-            $http.post('/CBPSModule/VendorSetup/GetAllVendors', {
-
-                vendorId: "",
-                ownerId: "",
-                vendorType: "AllVendors",
-                page: $scope.vendorPagingInfo.page,
-                itemsPerPage: $scope.vendorPagingInfo.itemsPerPage,
-                sortBy: $scope.vendorPagingInfo.sortBy,
-                reverse: $scope.vendorPagingInfo.reverse,
-                search: $scope.vendorPagingInfo.search
-
-            })
-                .success(function (response) {
-                    $scope.vendorList = response.vendors;
-                    $scope.vendorDisplayedCollection = [].concat($scope.vendorList);
-                    $scope.vendorPagingInfo.totalItems = $scope.vendorList[0].TotalPages;
-                    $scope.loading = false;
-                })
-                .error(function () {
-                    $scope.loading = false;
-                });
-        }
+     
 
         $scope.SetCurrentDate = function () {
             var today = new Date();
@@ -848,68 +631,7 @@
         }
 
 
-        Dynamsoft.WebTwainEnv.RegisterEvent('OnWebTwainReady', Dynamsoft_OnReady);
-
-        var DWObject;
-        var DWObjectLargeViewer;
-        var zoomFactor = .5;
-
-        function Dynamsoft_OnReady() {
-            DWObject = Dynamsoft.WebTwainEnv.GetWebTwain('dwtHorizontalThumbnil');
-
-            DWObjectLargeViewer = Dynamsoft.WebTwainEnv.GetWebTwain('dwtLargeViewer');
-
-            DWObjectLargeViewer.SetViewMode(-1, -1);
-            DWObjectLargeViewer.MaxImagesInBuffer = 1;
-
-            DWObject.SetViewMode(4, -1);
-            // DWObject.PDFCompressionType = EnumDWT_PDFCompressionType.PDF_JPEG;
-            DWObject.JPEGQuality = 20;
-            DWObject.FitWindowType = 0;
-            DWObject.SelectionImageBorderColor = 0x691254;
-            DWObject.ShowPageNumber = true;
-            DWObject.IfAppendImage = true;
-            DWObject.RegisterEvent('OnMouseDoubleClick', $scope.updateLargeViewer);
-            DWObject.RegisterEvent('OnImageAreaSelected', function (sImageIndex, left, top, right, bottom) {
-                DWObject.Erase(sImageIndex, left, top, right, bottom);
-            });
-            DWObject.Addon.PDF.Download("../Resources/addon/Pdf.zip",  // specify the url of the add-on resource
-                function () { console.log('Successfully Downloaded PDF add-on'); }, // successful callback
-                function (errorCode, errorString) { alert(errorString); }  // failure callback and show error message
-            );
-        };
-
-        $scope.AcquireImage = function () {
-            if (DWObject) {
-                DWObject.IfShowUI = false;
-                DWObject.IfAutomaticDeskew = true;
-                //DWObject.IfAutoDiscardBlankpages = false;
-                DWObject.IfAutoDiscardBlankpages = false;
-                DWObject.AcquireImage();
-            }
-
-            DWObject.SelectSourceByIndex(document.getElementById("source").selectedIndex); //Use method SelectSourceByIndex to avoid the 'Select Source' dialog
-            DWObject.OpenSource();
-            DWObject.IfDisableSourceAfterAcquire = true;	// Scanner source will be disabled/closed automatically after the scan.
-            DWObject.AcquireImage(OnAcquireImageSuccess, OnAcquireImageFailure);
-        };
-
-        $scope.ZoomIn = function () {
-            DWObjectLargeViewer.Zoom = zoomFactor * 1.2;
-            zoomFactor = zoomFactor * 1.2;
-        };
-        $scope.ZoomOut = function () {
-            DWObjectLargeViewer.Zoom = zoomFactor / 1.2;
-            zoomFactor = zoomFactor / 1.2;
-        };
-
-        $scope.printData = function () {
-            var VendorSlip = document.getElementById("masterRow");
-            newWin = window.open("");
-            newWin.document.write(VendorSlip.outerHTML);
-            $timeout(newWin.print(), 0);
-            newWin.close();
-        };
+     
 
         $scope.IsPosted = 'No';
 
@@ -1138,11 +860,6 @@
                 $scope.SlipModel.PurchaseGroup = response.HeaderInfo.PurchaseGroup;
                 $scope.SlipModel.BoxNumber = response.HeaderInfo.BoxNumber;
 
-                //angular.forEach(["BillTrackingNo", "BillReceiveID", "PONo", "VendorType", "InvoicingParty",
-                //    "InvoiceNo", "InvoiceAmt", "InvoiceCurrency", "PreferedPayMode", "InvoiceDate",
-                //    "CompanyName", "OwnerName", "BillReceivedBy", "BillReceivedAt", "PurchaseGroup", "BoxNumber"],
-                //    function (key) { $scope.SlipModel[key] = header[key]; });
-                //$scope.SlipModel.BillSubmitDate = $scope.SetCurrentDate();
 
                 $(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
 
@@ -1154,24 +871,7 @@
                     location.reload();    // reload only after printing
                 }, 500);
 
-                //$.ajax({
-                //    type: 'GET',
-                //    url: BAPILink.bapiLink() + "api/apiBillRcvPkRcv?trackNo=" + first.BillTrackingNo + "&&tokenNO=~Ice321&&trMode=I"
-                //}).done(function (data) {
-                //    if (data === "1") {
-                //        document.cookie = "ReceiveID=" + $scope.SlipModel.BillReceiveID;
-                //        toastr.success("Tracking Number '" + $scope.SlipModel.BillTrackingNo + "' Successfully Transfered to SAP System");
-                //        $scope.IsPosted = 'Yes';
-                //        location.reload();
-                //        $scope.printData();
-                //    } else {
-                //        fail("Error while data transferring to SAP", first.BillTrackingNo);
-                //        $scope.$apply();
-                //    }
-                //}).fail(function () {
-                //    fail("Error while communicating to SAP", first.BillTrackingNo);
-                //    $scope.$apply();
-                //});
+              
             }
         };
 
@@ -1431,6 +1131,18 @@
 
             $scope.BindDataToGrid();
         };
+
+
+        $(document).off('change.pdfOnly').on('change.pdfOnly', 'input[type="file"][id^="docFile_"]', function () {
+            var input = this, file = input.files && input.files[0];
+            if (!file) { return; }
+            function reject() { input.value = ''; toastr.error('Only PDF files are allowed.'); }
+            if (!/\.pdf$/i.test(file.name)) { reject(); return; }
+            var reader = new FileReader();
+            reader.onload = function () { if (reader.result !== '%PDF-') { reject(); } };
+            reader.readAsText(file.slice(0, 5));
+        });
+
 
         $scope.UnSelectAll = function () {
             angular.forEach($scope.docPropertyForSpecificDocType, function (item) {
