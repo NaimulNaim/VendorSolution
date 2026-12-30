@@ -216,7 +216,7 @@
                 <tr><td>Vendor Invoice Date</td><td>{{SlipModel.InvoiceDate}}</td></tr>
                 <tr><td>Invoice Amount</td><td>{{SlipModel.InvoiceCurrency}} {{SlipModel.InvoiceAmt | number: 2}}</td></tr>
                 <tr><td>Documents Uploaded</td><td><div ng-repeat="d in docList">{{$index + 1}}. {{d.DocPropertyName}}</div></td></tr>
-                <tr><td>Uploaded Date, Time, Uploaded By</td><td>{{SlipModel.BillSubmitDate}}, {{SlipModel.BillReceivedAt}}, {{SlipModel.BillReceivedBy}}</td></tr>
+                <tr><td>Uploaded Date, Time, Uploaded By</td><td>{{SlipModel.BillSubmitDate}},{{SlipModel.BillReceivedBy}}</td></tr>
             </tbody>
             <tfoot>
                 <tr>
@@ -304,18 +304,31 @@
         }
 
         function printSlip() {
-            var frame = $('<iframe style="position:fixed;width:0;height:0;border:0"></iframe>').appendTo('body')[0];
-            var doc = frame.contentWindow.document;
-            doc.open();
-            doc.write('<html><head><title>Bill Upload Slip</title><style>body{font-family:Arial}td{vertical-align:top;padding:2px 8px}</style></head><body>'
-                + document.getElementById('slipArea').innerHTML + '</body></html>');
-            doc.close();
-            $timeout(function () {
-                // runs when the print dialog closes, whether printed or cancelled
-                frame.contentWindow.onafterprint = function () { setTimeout(goToBillSubmit, 100); };
-                frame.contentWindow.focus();
-                frame.contentWindow.print();
-            }, 300);
+        var fileName = $scope.SlipModel.BillTrackingNo || 'BillUploadSlip';
+var oldTitle = document.title;
+var frame = $('<iframe style="position:fixed;width:0;height:0;border:0"></iframe>').appendTo('body')[0];
+var doc = frame.contentWindow.document;
+doc.open();
+doc.write('<html><head><title>' + fileName + '</title><style>'
+    + '@@page{margin:0}'            // no browser header or footer
+    + 'body{font-family:Arial;margin:0;padding:15mm}'
+    + 'table{width:100%}td{vertical-align:top;padding:2px 8px}'
+    + '</style></head><body>'
+    + document.getElementById('VendorSlipTable').outerHTML + '</body></html>');
+doc.close();
+$timeout(function () {
+    // runs when the print dialog closes, whether printed or cancelled
+    frame.contentWindow.onafterprint = function () {
+        setTimeout(function () {
+            document.title = oldTitle;
+            $(frame).remove();
+            if (done) { done(); }
+        }, 100);
+    };
+    document.title = fileName;      // Chrome takes the file name from the main page
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+}, 300);
         }
 
         function showSlip(header) {
