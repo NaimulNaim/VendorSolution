@@ -38,7 +38,7 @@
                             <div class="input-group" style="width:100%">
                                 <input type="text"
                                        class="form-control input-sm"
-                                       placeholder="Wildcard search... (Tracking, PO, Invoice, Date, Amount, Status)"
+                                       placeholder="Wildcard search... (Tracking, PO, Invoice, Date, Amount)"
                                        ng-model="pagingInfo.search"
                                        ng-keydown="emptyCheck($event)"
                                        ng-model-options="{ debounce: 400 }"
@@ -122,14 +122,14 @@
         </div>
     </div>
 
-    <div class="row">
+    @*<div class="row">
         <div class="col-lg-6"></div>
         <div class="col-lg-6">
             <div class="form-group has-warning pull-right">
                 <label class="control-label"><i class="fa fa-square"></i> <span style="color:#000;font-weight:normal">Back Process Data</span></label>
             </div>
         </div>
-    </div>
+    </div>*@
 
     <div id="mydiv" data-ng-show="loading">
         <div class="overlay">
@@ -150,8 +150,9 @@
             { key: 'PONo', title: 'PO No.' },
             { key: 'InvoiceNo', title: 'Invoice No.' },
             { key: 'InvoiceDate', title: 'Invoice Date' },
-            { key: 'BillSubmitDate', title: 'Bill Submit Date' },
             { key: 'InvoiceAmt', title: 'Invoice Amount' },
+            { key: 'BillSubmitDate', title: 'Bill Upload Date' },
+
             { key: 'Remarks', title: 'Remarks' }
         ];
 
@@ -159,7 +160,7 @@
         $scope.pagingInfo = {
             benchInfo: benchInfo,
             page: 1,
-            itemsPerPage: 5,
+            itemsPerPage: 50,
             search: '',
             sortBy: 'RemainingDays',
             reverse: false,

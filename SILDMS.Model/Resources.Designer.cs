@@ -115,6 +115,15 @@ namespace SILDMS.Model {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to PO Exists but not authorized..
+        /// </summary>
+        public static string B106 {
+            get {
+                return ResourceManager.GetString("B106", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Required document missing.
         /// </summary>
         public static string E118 {

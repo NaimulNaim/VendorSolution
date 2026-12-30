@@ -82,7 +82,7 @@
                 </div>
                 <div class="col-lg-4">
                     <button type="button" id="btnRefresh" data-ng-click="toggleRefreshTable()" class="btn btn-warning btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-refresh"></i> Refresh</button>
-                    <button type="button" data-ng-click="ShowVendorSlip()" class="btn btn-info btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-search"></i> Show Information</button>
+                    @*<button type="button" data-ng-click="ShowVendorSlip()" class="btn btn-info btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-search"></i> Show Information</button>*@
                     <button type="button" data-ng-click="PostBillToSAP()" ng-disabled="BillReceiveForm.$invalid" class="btn btn-primary btn-flat btn-sm pull-right"><i class="fa fa-save"></i> Post</button>
                 </div>
             </div>
@@ -1045,124 +1045,103 @@ $scope.printData = function (done) {
             })
             .error(function () {
             });
-
         $scope.FindPO = function (e, PONo) {
-            if ($("#PONo").val() === "") {
+            if ($("#PONo").val() === "" || e.which !== 13) {
                 return;
             }
-            if (e.which === 13) {
-                e.preventDefault();
-                $scope.loading = true;
-                $(':focus').blur()
-                $scope.loading = true;
+            e.preventDefault();
 
-                $scope.BillReceiveModel.PONo = PONo;
-                $('#InvoiceAmount').val('');
-
-                //$.ajax({
-                //    type: 'GET',
-                //    url: BAPILink.bapiLink() + "api/apiBillReceive?tokenNo=~Ice321&&poNo=" + $scope.BillReceiveModel.PONo,
-                //}).done(function (data) {
-
-                //    if (data === "69") {
-                //        $scope.$apply(function () {
-                //            $scope.loading = false;
-                //        });
-                //        toastr.error("You are not authorize to perform that action");
-                //        return;
-                //    }
-                //    if (data === "PO404") {
-                //        $scope.$apply(function () {
-                //            $scope.loading = false;
-                //        });
-                //        toastr.error("The Purchase Order is Invalid");
-                //        return;
-                //    }
-                //    if (data === "PO405") {
-                //        $scope.$apply(function () {
-                //            $scope.loading = false;
-                //        });
-                //        toastr.error("All Items are blocked or deleted / No valid item exists in the PO");
-                //        return;
-                //    }
-                //    if (data === "PO406") {
-                //        $scope.$apply(function () {
-                //            $scope.loading = false;
-                //        });
-                //        toastr.error("The Purchase Order is not released");
-                //        return;
-                //    }
-                //    if (data === "PO505") {
-                //        $scope.$apply(function () {
-                //            $scope.loading = false;
-                //        });
-                //        toastr.error("PO save failed");
-                //        return;
-                //    }
-
-                /*  if (data === "PO200") {*/
-                $http.post('/VendorSelectionModule/BillSubmit/GetPOInfo', { poNumber: $scope.BillReceiveModel.PONo })
-                    .success(function (response) {
-
-                        if (response.respStatus == null) {
-                            $scope.loading = false;
-                            $scope.BillReceiveModel.PONo = response.poHeaders.PONo;
-                            $scope.BillReceiveModel.POType = response.poHeaders.POType;
-
-                            $scope.BillReceiveModel.PODate = response.poHeaders.PODate;
-                            $scope.BillReceiveModel.VendorCode = response.poHeaders.VendorCode;
-                            $scope.BillReceiveModel.VendorName = response.poHeaders.VendorName;
-
-                            if (!response.poHeaders.isSelected) {
-                                $scope.BillReceiveModel.InvoicingPartyCode = response.poHeaders.VendorCode;
-                                $scope.BillReceiveModel.InvoicingPartyName = response.poHeaders.VendorName;
-                            }
-                            else {
-                                $scope.BillReceiveModel.InvoicingPartyCode = "";
-                                $scope.BillReceiveModel.InvoicingPartyName = "";
-                            }
-
-                            $scope.BillReceiveModel.isSelected = response.poHeaders.isSelected;
-                            $scope.BillReceiveModel.CompanyCode = response.poHeaders.CompanyCode;
-                            $scope.BillReceiveModel.CompanyName = response.poHeaders.CompanyName;
-
-                            $scope.BillReceiveModel.DocCategoryCode = response.poHeaders.DocCategoryCode;
-                            $scope.BillReceiveModel.DocCategoryID = response.poHeaders.DocCategoryID;
-                            $scope.BillReceiveModel.DocCategoryName = response.poHeaders.DocCategoryName;
-
-                            $scope.BillReceiveModel.DocTypeID = response.poHeaders.DocTypeID;
-                            $scope.BillReceiveModel.DocTypeName = response.poHeaders.DocTypeName;
-
-                            $scope.BillReceiveModel.OwnerLevelID = response.poHeaders.OwnerLevelID;
-                            $scope.BillReceiveModel.LevelName = response.poHeaders.LevelName;
-
-                            $scope.BillReceiveModel.OwnerID = response.poHeaders.OwnerID;
-                            $scope.BillReceiveModel.OwnerName = response.poHeaders.OwnerName;
-                            $scope.docPropertyForSpecificDocType = response.poHeaders.DocProperties;
-                        }
-                        else {
-                            $scope.loading = false;
-                            toastr.error(response.respStatus.Message);
-                        }
-
-                    }).error(function (response) {
-                        $scope.loading = false;
-                        toastr.error(response.respStatus.Message);
-                    });
-
-                /*    }*/
-
-                //}).error(function (jqXHR, textStatus, errorThrown) {
-                //    $scope.$apply(function () {
-                //        $scope.loading = false;
-                //    });
-                //    toastr.error("Communication failed with SAP");
-                //});
-
-
+            if (PONo.length !== 10 || (!PONo.startsWith("45") && !PONo.startsWith("42"))) {
+                toastr.error("Invalid PO");
+                return;
             }
 
+            $(':focus').blur();
+            $scope.loading = true;
+
+            $scope.BillReceiveModel.PONo = PONo;
+            $('#InvoiceAmount').val('');
+
+            // Stage 1: check database
+            getPOInfo()
+                .success(function (response) {
+                    if (response.respStatus == null) {
+                        fillPOHeader(response.poHeaders);
+                    } else if (response.respStatus.ErrorCode === "B101") {
+                        checkSAP();
+                    } else {
+                        showError(response.respStatus.Message);
+                    }
+                })
+                .error(function () {
+                    showError("Could not get PO information");
+                });
         };
+
+        function getPOInfo() {
+            return $http.post('/VendorSelectionModule/BillSubmit/GetPOInfo',
+                { poNumber: $scope.BillReceiveModel.PONo });
+        }
+
+        // Stage 2: check SAP
+        function checkSAP() {
+            var sapErrors = {
+                "69": "You are not authorize to perform that action",
+                "PO404": "The Purchase Order is Invalid",
+                "PO405": "All Items are blocked or deleted / No valid item exists in the PO",
+                "PO406": "The Purchase Order is not released",
+                "PO505": "PO save failed"
+            };
+
+            $http.get(BAPILink.bapiLink() + "api/apiBillReceive", {
+                params: { tokenNo: "~Ice321", poNo: $scope.BillReceiveModel.PONo }
+            })
+                .success(function (data) {
+                    if (data === "PO200") {
+                        recheckPO();
+                    } else {
+                        showError(sapErrors[data] || "Unexpected response from SAP");
+                    }
+                })
+                .error(function () {
+                    showError("Communication failed with SAP");
+                });
+        }
+
+        // Stage 3: check database again
+        function recheckPO() {
+            getPOInfo()
+                .success(function (response) {
+                    if (response.respStatus == null) {
+                        fillPOHeader(response.poHeaders);
+                    } else {
+                        showError(response.respStatus.Message);
+                    }
+                })
+                .error(function () {
+                    showError("Could not get PO information");
+                });
+        }
+
+        function showError(message) {
+            $scope.loading = false;
+            toastr.error(message);
+        }
+
+        function fillPOHeader(h) {
+            $scope.loading = false;
+
+            ['PONo', 'POType', 'PODate', 'VendorCode', 'VendorName', 'isSelected',
+                'CompanyCode', 'CompanyName', 'DocCategoryCode', 'DocCategoryID',
+                'DocCategoryName', 'DocTypeID', 'DocTypeName', 'OwnerLevelID',
+                'LevelName', 'OwnerID', 'OwnerName'].forEach(function (key) {
+                    $scope.BillReceiveModel[key] = h[key];
+                });
+
+            $scope.BillReceiveModel.InvoicingPartyCode = h.isSelected ? "" : h.VendorCode;
+            $scope.BillReceiveModel.InvoicingPartyName = h.isSelected ? "" : h.VendorName;
+            $scope.docPropertyForSpecificDocType = h.DocProperties;
+        }
 
         $scope.FindScannedDocumentInfoForBill = function (BillReceiveID) {
             $http.post('/CBPSModule/BillReceive/FindScannedDocumentInfoForBill',

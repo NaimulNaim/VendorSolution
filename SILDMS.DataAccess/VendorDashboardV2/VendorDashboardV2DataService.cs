@@ -74,6 +74,7 @@ namespace SILDMS.DataAccess.VendorDashboardV2
                             RunInvTotal = reader.GetString("RunInvTotal"),
                             TotalPayableAmount = reader.GetString("TotalPayableAmount"),
                             VendorCode = reader.GetString("VendorCode"),
+                            TotalBill = reader.GetString("TotalBill"),
 
                         }).FirstOrDefault();
                     }

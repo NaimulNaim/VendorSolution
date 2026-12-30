@@ -52,5 +52,6 @@ namespace SILDMS.Model.VendorSelectionModule
         public string EFTNo { get; set; }
         public DateTime? EFTDate { get; set; }
         public string EFTDatestring { get; set; }
+        public string TotalBill { get; set; }
     }
 }

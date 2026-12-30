@@ -932,9 +932,9 @@
 
                     <!-- Bill to be Submitted -->
                     <a class="summary-tile tile-du"
-                       ng-href="/VendorSelectionModule/BillSubmission?VendorCode={{VendorCode}}"
+                       ng-href="/VendorSelectionModule/VendorBillUploadList/"
                        style="display:block; text-decoration:none; background-color:rgb(171, 255, 255); cursor:pointer;">
-                        <h5>{{BillToSubmitTotal || 0}}</h5>
+                        <h5>{{TotalBill || 0}}</h5>
                         <span><b>Bill to be Submitted</b></span>
                     </a>
 
@@ -1385,6 +1385,7 @@
                     .then(function (response) {
                         $scope.InvitationList = response.data.totalList;
                         $scope.TotalPayableAmount = $scope.InvitationList.TotalPayableAmount;
+                        $scope.TotalBill = $scope.InvitationList.TotalBill;
                         $scope.VendorCode = $scope.InvitationList.VendorCode;
                         $scope.TechInvToRespTotal = $scope.InvitationList.TechInvToRespTotal;
                         $scope.FinanInvToRespTotal = $scope.InvitationList.FinanInvToRespTotal;

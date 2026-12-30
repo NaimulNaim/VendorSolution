@@ -138,6 +138,12 @@
   <data name="B105" xml:space="preserve">
     <value>Documents already scanned.</value>
   </data>
+
+	<data name="B106" xml:space="preserve">
+    <value>PO Exists but not authorized.</value>
+  </data>
+
+	
   <data name="E118" xml:space="preserve">
     <value>Required document missing</value>
   </data>
