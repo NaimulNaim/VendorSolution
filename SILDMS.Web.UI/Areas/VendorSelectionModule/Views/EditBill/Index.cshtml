@@ -172,8 +172,16 @@
                                  ng-repeat="docProperty in docPropertyForSpecificDocType | filter:{IsSelected:true}">
 
                                 <label>{{docProperty.DocPropertyName}}</label>
-                                <input type="file" accept=".pdf" class="form-control" style="padding-bottom:33px;" ng-if="!viewOnly"
-                                       id="docFile_{{docProperty.DocPropertyID}}" />
+                                <div style="display:flex;align-items:center;gap:10px" ng-if="!viewOnly">
+                                    <input type="file" accept=".pdf" class="form-control" style="flex:1;min-width:0;padding-bottom:33px;"
+                                           id="docFile_{{docProperty.DocPropertyID}}" />
+
+                                    <button type="button" class="btn btn-sm btn-primary" style="flex:0 0 auto"
+                                            data-target="docFile_{{docProperty.DocPropertyID}}"
+                                            onclick="DocScanner.open(this.getAttribute('data-target'))">
+                                        <i class="fa fa-camera"></i> Scan
+                                    </button>
+                                </div>
 
                                 <div ng-if="docProperty.DocumentID"
                                      style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
@@ -255,7 +263,7 @@
                 var header = res.Header;
                 billId = header.BillReceiveID;
                 // status from the database wins; the URL can only make it stricter
-       /*         $scope.viewOnly = header.Status == 1 || pageStatus === "1";*/
+                /*         $scope.viewOnly = header.Status == 1 || pageStatus === "1";*/
 
                 $scope.viewOnly = header.Status == 1 || header.Status == 0 || pageStatus === "1" || pageStatus === "0";
 
@@ -425,3 +433,9 @@
         load();
     });
 </script>
+
+
+<script async src="https://docs.opencv.org/4.8.0/opencv.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+@Html.Partial("~/Views/TechnicalQuotation/_DocumentScanner.cshtml")
