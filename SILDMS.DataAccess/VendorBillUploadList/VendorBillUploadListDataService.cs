@@ -18,7 +18,7 @@ namespace SILDMS.DataAccess.VendorBillUploadList
 
 
 
-        public List<BPS_BillSummery> GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search, string sortBy, bool reverse)
+        public List<BPS_BillSummery> GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search,string status, string sortBy, bool reverse)
         {
             List<BPS_BillSummery> billList = new List<BPS_BillSummery>();
             DatabaseProviderFactory factory = new DatabaseProviderFactory();
@@ -29,6 +29,7 @@ namespace SILDMS.DataAccess.VendorBillUploadList
                 db.AddInParameter(dbCommandWrapper, "@page", SqlDbType.Int, page);
                 db.AddInParameter(dbCommandWrapper, "@itemsPerPage", SqlDbType.Int, itemPerPage);
                 db.AddInParameter(dbCommandWrapper, "@search", SqlDbType.NVarChar, search);
+                db.AddInParameter(dbCommandWrapper, "@status", SqlDbType.NVarChar, status);
                 db.AddInParameter(dbCommandWrapper, "@SortColumn", SqlDbType.NVarChar, sortBy);
                 db.AddInParameter(dbCommandWrapper, "@SortDirection", SqlDbType.VarChar, reverse ? "DESC" : "ASC");
 

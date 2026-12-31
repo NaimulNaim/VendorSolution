@@ -9,6 +9,6 @@ namespace SILDMS.DataAccess.VendorBillUploadList
 {
     public interface IVendorBillUploadListDataService
     {
-        List<BPS_BillSummery> GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search, string sortBy, bool reverse);
+        List<BPS_BillSummery> GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search,string status, string sortBy, bool reverse);
     }
 }

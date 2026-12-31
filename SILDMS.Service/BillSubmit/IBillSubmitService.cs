@@ -16,5 +16,9 @@ namespace SILDMS.Service.BillSubmit
     string _selectedPropID, List<DocMetaValue> _docMetaValues, string action,
     out BPS_NewBillReturnData docPropIdentifyList);
 
+        ValidationResult GetLastBillInfo(string BillTrackNo, out BPS_POHeader list);
+
+        ValidationResult FindScannedDocumentInfoForBill(string UserID, string billReceiveID, out List<DSM_DocProperty> docList);
+
     }
 }

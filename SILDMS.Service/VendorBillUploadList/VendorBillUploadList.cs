@@ -23,9 +23,9 @@ namespace SILDMS.Service.VendorBillUploadList
             vendorBillUploadList = _vendorBillUploadList;
             _localizationService = localizationService;
         }
-        public ValidationResult GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search, string sortBy, bool reverse, out List<BPS_BillSummery> billList)
+        public ValidationResult GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search,string status, string sortBy, bool reverse, out List<BPS_BillSummery> billList)
         {
-            billList = vendorBillUploadList.GetUploadedBill(benchInfo, UserID, page, itemPerPage, search, sortBy, reverse); ;
+            billList = vendorBillUploadList.GetUploadedBill(benchInfo, UserID, page, itemPerPage, search,status, sortBy, reverse); ;
             return ValidationResult.Success;
         }
 

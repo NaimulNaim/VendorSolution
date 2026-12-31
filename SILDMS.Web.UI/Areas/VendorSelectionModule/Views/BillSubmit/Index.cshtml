@@ -72,7 +72,7 @@
             <div class="row">
                 <div class="col-lg-2">
                     <i class="fa  fa-table"></i>
-                    <h3 class="box-title">Bill Upload</h3>
+                    <h3 class="box-title">Vendor Bill Upload</h3>
                 </div>
                 <div class="col-lg-2">
 
@@ -82,7 +82,7 @@
                 </div>
                 <div class="col-lg-4">
                     <button type="button" id="btnRefresh" data-ng-click="toggleRefreshTable()" class="btn btn-warning btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-refresh"></i> Refresh</button>
-                    @*<button type="button" data-ng-click="ShowVendorSlip()" class="btn btn-info btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-search"></i> Show Information</button>*@
+                    <button type="button" data-ng-click="ShowVendorSlip()"  class="btn btn-info btn-flat pull-right btn-sm" ng-disabled="loading"><i class="fa fa-search"></i> Show Information</button>
                     <button type="button" data-ng-click="PostBillToSAP()" ng-disabled="BillReceiveForm.$invalid" class="btn btn-primary btn-flat btn-sm pull-right"><i class="fa fa-save"></i> Post</button>
                 </div>
             </div>
@@ -289,7 +289,7 @@
                 <div class="col-md-12">
                     <div class="box box-success">
                         <div class="box-header with-border">
-                            <h3 class="box-title">ATTACH DOCUMENTS</h3>
+                            <h3 class="box-title">Upload DOCUMENTS</h3>
                         </div>
                         <div class="box-body">
                             <p class="text-muted" ng-if="!(docPropertyForSpecificDocType | filter:{IsSelected:true}).length">
@@ -665,44 +665,7 @@
             return "";
         };
 
-        $scope.ShowVendorSlip = function () {
-            $scope.FindScannedDocumentInfoForBill($scope.getCookie("ReceiveID"));
-            $http.post('/CBPSModule/BillReceive/GetLastBillInfo',
-                {
-                    BillReceiveID: $scope.getCookie("ReceiveID")
-                })
-                .success(function (response) {
-                    if (response.ResponseCode === 'S201') {
-                        $scope.SlipModel.BillTrackingNo = response.list.BillTrackingNo;
-                        $scope.SlipModel.PONo = response.list.PONo;
-                        $scope.SlipModel.VendorType = response.list.VendorType;
-                        $scope.SlipModel.InvoicingParty = response.list.InvoicingParty;
-                        $scope.SlipModel.InvoiceNo = response.list.InvoiceNo;
-                        $scope.SlipModel.InvoiceAmt = response.list.InvoiceAmt;
-                        $scope.SlipModel.InvoiceCurrency = response.list.InvoiceCurrency;
-                        $scope.SlipModel.PreferedPayMode = response.list.PreferedPayMode;
-                        $scope.SlipModel.BillSubmitDate = response.list.BillSubmitDate;
-                        $scope.SlipModel.InvoiceDate = response.list.InvoiceDate;
-                        $scope.SlipModel.CompanyName = response.list.CompanyName;
-                        $scope.SlipModel.OwnerName = response.list.OwnerName;
-                        $scope.SlipModel.BillReceivedBy = response.list.BillReceivedBy;
-                        $scope.SlipModel.BillReceivedAt = response.list.BillReceivedAt;
-                        $scope.SlipModel.PurchaseGroup = response.list.PurchaseGroup;
-                        $scope.SlipModel.BoxNumber = response.list.BoxNumber;
-
-                        $(".btnBarcode").barcode($scope.SlipModel.BillTrackingNo, "code39");
-
-                    }
-                    else {
-                        toastr.error(response.Message);
-                    }
-                })
-                .error(function () {
-                    $scope.loading = false;
-                    toastr.success("Error In Bill Tracking Generation");
-                });
-            $('#VendorSlipModal').modal('show');
-        }
+      
 
         $scope.PostBillToSAP = function () {
 
@@ -916,9 +879,9 @@ $scope.printData = function (done) {
       var match = /(?:^|; )ReceiveID=([^;]*)/.exec(document.cookie);
       if (!match) { return stop("No uploaded bill to show."); }
 
-      $http.post('/CBPSModule/BillReceive/FindScannedDocumentInfoForBill', { billReceiveID: match[1] })
+      $http.post('/CBPSModule/BillSubmit/FindScannedDocumentInfoForBill', { billReceiveID: match[1] })
           .success(function (res) { $scope.docList = res; });
-      $http.post('/CBPSModule/BillReceive/GetLastBillInfo', { BillReceiveID: match[1] })
+      $http.post('/CBPSModule/BillSubmit/GetLastBillInfo', { BillReceiveID: match[1] })
           .success(function (res) {
               if (res.ResponseCode !== 'S201') { return stop(res.Message); }
               showOnSlip(res.list);
@@ -1024,27 +987,27 @@ $scope.printData = function (done) {
                 $('.datepicker').hide();
             });
 
-        $http.get('/Common/SearchMasterData?masterDataTye=Currency')
-            .success(function (response) {
-                $scope.Currencies = response.list;
-                $scope.BillReceiveModel.InvoiceCurrencyDropdown = {
-                    MasterDataID: response.defaultValue.MasterDataID,
-                    MasterDataValue: response.defaultValue.MasterDataValue
-                };
-            })
-            .error(function () {
-            });
+        //$http.get('/Common/SearchMasterData?masterDataTye=Currency')
+        //    .success(function (response) {
+        //        $scope.Currencies = response.list;
+        //        $scope.BillReceiveModel.InvoiceCurrencyDropdown = {
+        //            MasterDataID: response.defaultValue.MasterDataID,
+        //            MasterDataValue: response.defaultValue.MasterDataValue
+        //        };
+        //    })
+        //    .error(function () {
+        //    });
 
-        $http.get('/Common/SearchMasterData?masterDataTye=PaymentPreference')
-            .success(function (response) {
-                $scope.PaymentPreferences = response.list;
-                $scope.BillReceiveModel.PreferedPayModeDropdown = {
-                    MasterDataID: response.defaultValue.MasterDataID,
-                    MasterDataValue: response.defaultValue.MasterDataValue
-                };
-            })
-            .error(function () {
-            });
+        //$http.get('/Common/SearchMasterData?masterDataTye=PaymentPreference')
+        //    .success(function (response) {
+        //        $scope.PaymentPreferences = response.list;
+        //        $scope.BillReceiveModel.PreferedPayModeDropdown = {
+        //            MasterDataID: response.defaultValue.MasterDataID,
+        //            MasterDataValue: response.defaultValue.MasterDataValue
+        //        };
+        //    })
+        //    .error(function () {
+        //    });
         $scope.FindPO = function (e, PONo) {
             if ($("#PONo").val() === "" || e.which !== 13) {
                 return;

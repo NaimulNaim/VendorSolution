@@ -202,6 +202,36 @@ namespace SILDMS.Web.UI.Areas.VendorSelectionModule.Controllers
         }
 
 
+
+        public async Task<dynamic> FindScannedDocumentInfoForBill(string billReceiveID)
+        {
+            List<DSM_DocProperty> docList = new List<DSM_DocProperty>();
+            await Task.Run(() => _billSubmitService.FindScannedDocumentInfoForBill(UserID, billReceiveID, out docList));
+
+            return Json(docList, JsonRequestBehavior.AllowGet);
+        }
+
+
+        public async Task<dynamic> GetLastBillInfo(string BillReceiveID)
+        {
+            BPS_POHeader list = new BPS_POHeader();
+
+
+
+            respStatus.Message = "Success";
+            respStatus = await Task.Run(() => _billSubmitService.GetLastBillInfo(
+                BillReceiveID, out list));
+
+
+            return Json(new
+            {
+                list,
+                respStatus.Message,
+                ResponseCode = respStatus.ErrorCode
+            }, JsonRequestBehavior.AllowGet);
+        }
+
+
         [HttpPost]
         public JsonResult Upload(string serverIP, string serverPort, string userName,
       string password, string[] folders, string[] documentIds)

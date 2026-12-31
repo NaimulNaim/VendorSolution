@@ -29,31 +29,58 @@
                             <span ng-show="pagingInfo.sortBy == col.key" class="fa"
                                   ng-class="pagingInfo.reverse ? 'fa-caret-up' : 'fa-caret-down'"></span>
                         </th>
-                        <th class="text-center">Action</th>
+               
                     </tr>
 
                     <!-- Wildcard Search Row -->
                     <tr>
-                        <th colspan="7">
-                            <div class="input-group" style="width:100%">
-                                <input type="text"
-                                       class="form-control input-sm"
-                                       placeholder="Wildcard search... (Tracking, PO, Invoice, Date, Amount)"
-                                       ng-model="pagingInfo.search"
-                                       ng-keydown="emptyCheck($event)"
-                                       ng-model-options="{ debounce: 400 }"
-                                       ng-change="search()" />
-                                @*<span class="input-group-btn">
-                                    <button class="btn btn-sm btn-default" ng-click="search()" title="Search">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                    <button class="btn btn-sm btn-default" ng-click="clearSearch()" title="Clear">
-                                        <i class="fa fa-times"></i>
-                                    </button>
-                                </span>*@
+                        <th colspan="8">
+                            <!--<div class="input-group" style="width:100%">
+        <input type="text"
+               class="form-control input-sm"
+               placeholder="Wildcard search... (Tracking, PO, Invoice, Date, Amount)"
+               ng-model="pagingInfo.search"
+               ng-keydown="emptyCheck($event)"
+               ng-model-options="{ debounce: 400 }"
+               ng-change="search()" />-->
+                            @*<span class="input-group-btn">
+            <button class="btn btn-sm btn-default" ng-click="search()" title="Search">
+                <i class="fa fa-search"></i>
+            </button>
+            <button class="btn btn-sm btn-default" ng-click="clearSearch()" title="Clear">
+                <i class="fa fa-times"></i>
+            </button>
+        </span>*@
+                            <!--</div>-->
+                            <div class="row">
+
+                                <!-- Wildcard Search -->
+                                <div class="col-md-8">
+                                    <input type="text"
+                                           class="form-control input-sm"
+                                           placeholder="Search Tracking, PO, Invoice..."
+                                           ng-model="pagingInfo.search"
+                                           ng-model-options="{ debounce: 400 }"
+                                           ng-change="search()" />
+                                </div>
+
+                                <!-- Status Filter -->
+                              
+                              
+
                             </div>
+
                         </th>
-                        <th></th>
+                        <th>
+                            <select class="form-control input-sm"
+                                    ng-model="pagingInfo.status"
+                                    ng-change="search()">
+                                <option value="">All Status</option>
+                                <option value="1">Received</option>
+                                <option value="88">Pending</option>
+                                <option value="0">Rejected</option>
+                            </select>
+                        </th>
                     </tr>
                 </thead>
 
@@ -68,7 +95,7 @@
                         <td style="text-align:center">{{item.BillSubmitDate}}</td>
                         <td class="text-right">{{item.InvoiceAmt | number:2}}</td>
 
-                        <td class="col-md-3"style="text-align:left">{{item.Remarks}}</td>
+                        <td class="col-md-3" style="text-align:left">{{item.Remarks}}</td>
 
                         <td class="text-center">
 
@@ -79,10 +106,8 @@
                                     <i class="fa fa-eye"></i> View
                                 </button>
 
-                                <span ng-if="item.Status == 0"
-                                  
-                                      style="margin-left:3px;">
-                                    (Rejected)
+                                <span ng-if="item.Status == 0">
+                                    
                                 </span>
                             </span>
 
@@ -97,6 +122,27 @@
                                         ng-click="deleteBill(item)">
                                     <i class="fa fa-trash"></i> Delete
                                 </button>
+                            </span>
+
+                        </td>
+                        <td class="text-center">
+
+                            <!-- Received -->
+                            <span ng-if="item.Status == 1"
+                                  class="label label-success">
+                                Received
+                            </span>
+
+                            <!-- Pending -->
+                            <span ng-if="item.Status == 88"
+                                  class="label label-warning">
+                                Pending
+                            </span>
+
+                            <!-- Rejected -->
+                            <span ng-if="item.Status == 0"
+                                  class="label label-danger">
+                                Rejected
                             </span>
 
                         </td>
@@ -141,7 +187,7 @@
 </div>
 
 <script type="text/javascript">
-    app.controller('billReceiveForParkingCtrl', ['$scope', '$http', function ($scope, $http) {
+    app.controller('billReceiveForParkingCtrl', ['$scope', '$http', '$uibModal', function ($scope, $http,$uibModal) {
 
         var benchInfo = window.location.search.substring(1).split('=')[1];
 
@@ -152,8 +198,11 @@
             { key: 'InvoiceDate', title: 'Invoice Date' },
             { key: 'InvoiceAmt', title: 'Invoice Amount' },
             { key: 'BillSubmitDate', title: 'Bill Upload Date' },
+            { key: 'Remarks', title: 'Remarks' },
+            { key: 'Action', title: 'Action' },
+            { key:'Status', title:'Status'}
 
-            { key: 'Remarks', title: 'Remarks' }
+
         ];
 
         $scope.billCollection = [];
@@ -162,6 +211,7 @@
             page: 1,
             itemsPerPage: 50,
             search: '',
+            status:'',
             sortBy: 'RemainingDays',
             reverse: false,
             totalItems: 0
@@ -212,8 +262,50 @@
         $scope.viewBill = openBill;   // status 1 opens as view only
         $scope.editBill = openBill;
 
+        //$scope.deleteBill = function (row) {
+        //    if (!confirm('Delete bill ' + row.BillTrackingNo + '?')) { return; }
+        //    $scope.loading = true;
+        //    $http.post('/VendorSelectionModule/BillSubmit/DeleteBill', { trackingNo: row.BillTrackingNo })
+        //        .then(function (response) {
+        //            $scope.loading = false;
+        //            if (!response.data.Success) { toastr.error(response.data.Message); return; }
+        //            toastr.success('Bill deleted');
+        //            loadBills();
+        //        }, function () {
+        //            $scope.loading = false;
+        //            toastr.error('Delete failed');
+        //        });
+        //};
+
+
         $scope.deleteBill = function (row) {
-            if (!confirm('Delete bill ' + row.BillTrackingNo + '?')) { return; }
+            var modalScope = $scope.$new();
+            modalScope.bill = row;
+
+            $uibModal.open({
+                scope: modalScope,
+                size: 'sm',
+                template:
+                    '<div class="modal-header">' +
+                    '  <button type="button" class="close" ng-click="$dismiss()">&times;</button>' +
+                    '  <h4 class="modal-title"><i class="fa fa-trash text-danger"></i> Delete Bill</h4>' +
+                    '</div>' +
+                    '<div class="modal-body">' +
+                    '  <p>Are you sure you want to delete bill <strong>{{bill.BillTrackingNo}}</strong>?</p>' +
+                    '  <p class="text-muted">Invoice: {{bill.InvoiceNo}}<br>Amount: {{bill.InvoiceAmt | number:2}}</p>' +
+                    '</div>' +
+                    '<div class="modal-footer">' +
+                    '  <button type="button" class="btn btn-default btn-sm" ng-click="$dismiss()">Cancel</button>' +
+                    '  <button type="button" class="btn btn-danger btn-sm" ng-click="$close()">' +
+                    '    <i class="fa fa-trash"></i> Delete' +
+                    '  </button>' +
+                    '</div>'
+            }).result
+                .then(function () { performDelete(row); }, angular.noop)
+                .finally(function () { modalScope.$destroy(); });
+        };
+
+        function performDelete(row) {
             $scope.loading = true;
             $http.post('/VendorSelectionModule/BillSubmit/DeleteBill', { trackingNo: row.BillTrackingNo })
                 .then(function (response) {
@@ -225,7 +317,7 @@
                     $scope.loading = false;
                     toastr.error('Delete failed');
                 });
-        };
+        }
 
         loadBills();
     }]);

@@ -12,6 +12,6 @@ namespace SILDMS.Service.VendorBillUploadList
     {
 
 
-        ValidationResult GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search, string sortBy, bool reverse, out List<BPS_BillSummery> billList);
+        ValidationResult GetUploadedBill(string benchInfo, string UserID, int page, int itemPerPage, string search,string status, string sortBy, bool reverse, out List<BPS_BillSummery> billList);
     }
 }

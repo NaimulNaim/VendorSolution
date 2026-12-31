@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data.Common;
+using System.Globalization;
 
 namespace SILDMS.DataAccess.BillSubmitData
 {
@@ -310,7 +311,107 @@ namespace SILDMS.DataAccess.BillSubmitData
             return returnData;
         }
 
+        public BPS_POHeader GetLastBillInfo(string BillReceiveID, out string _errorNumber)
+        {
+            BPS_POHeader docPropIdentifyList = new BPS_POHeader();
+            try
+            {
+                _errorNumber = String.Empty;
+                DatabaseProviderFactory factory = new DatabaseProviderFactory();
+                SqlDatabase db = factory.CreateDefault() as SqlDatabase;
 
+                using (DbCommand dbCommandWrapper = db.GetStoredProcCommand("CBPS_GetLastBillInfo"))
+                {
+
+                    db.AddOutParameter(dbCommandWrapper, spStatusParam, SqlDbType.VarChar, 10);
+
+                    db.AddInParameter(dbCommandWrapper, "@BillReceiveID", SqlDbType.NVarChar, BillReceiveID);
+
+                    DataSet ds = db.ExecuteDataSet(dbCommandWrapper);
+
+                    if (!db.GetParameterValue(dbCommandWrapper, spStatusParam).IsNullOrZero())
+                    {
+                        _errorNumber = db.GetParameterValue(dbCommandWrapper, spStatusParam).PrefixErrorCode();
+
+                    }
+                    if (ds.Tables.Count > 0)
+                    {
+                        if (ds.Tables[0].Rows.Count > 0)
+                        {
+                            DataTable dt1 = ds.Tables[0];
+                            docPropIdentifyList = dt1.AsEnumerable().Select(reader => new BPS_POHeader
+                            {
+                                BillTrackingNo = reader.GetString("BillTrackingNo"),
+                                PONo = reader.GetString("PONo"),
+                                VendorType = reader.GetString("VendorType"),
+                                InvoicingParty = reader.GetString("InvoicingParty"),
+                                InvoiceNo = reader.GetString("InvoiceNo"),
+                                InvoiceAmt = reader.GetString("InvoiceAmt"),
+                                InvoiceCurrency = reader.GetString("InvoiceCurrency"),
+                                PreferedPayMode = reader.GetString("PreferedPayMode"),
+                                BillSubmitDate = reader.GetDateTime("BillSubmitDate").ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture),
+                                InvoiceDate = reader.GetDateTime("InvoiceDate").ToString("dd/MM/yyyy"),
+                                CompanyName = reader.GetString("CompanyName"),
+                                OwnerName = reader.GetString("OwnerName"),
+                                BillReceivedBy = reader.GetString("BillReceivedBy"),
+                                BillReceivedAt = reader.GetString("BillReceivedAt"),
+                                PurchaseGroup = reader.GetString("PurchaseGroup"),
+                                InvoiceDocNo = reader.GetString("ReferenceNo"),
+                                FiscalYear = reader.GetString("FiscalYear"),
+                                BoxNumber = reader.GetString("BoxNumber")
+                            }).FirstOrDefault();
+
+                        }
+                    }
+
+
+                }
+            }
+            catch (Exception)
+            {
+                _errorNumber = "E404";
+            }
+            return docPropIdentifyList;
+        }
+
+
+
+        public List<DSM_DocProperty> FindScannedDocumentInfoForBill(string UserID, string billReceiveID, out string errorNumber)
+        {
+            errorNumber = string.Empty;
+            List<DSM_DocProperty> docList = new List<DSM_DocProperty>();
+
+
+            var factory = new DatabaseProviderFactory();
+            var db = factory.CreateDefault() as SqlDatabase;
+
+            using (var dbCommandWrapper = db.GetStoredProcCommand("CBPS_GetScannedDocumentInfoForBill"))
+            {
+                db.AddInParameter(dbCommandWrapper, "@UserID", SqlDbType.VarChar, UserID);
+                db.AddInParameter(dbCommandWrapper, "@BillReceiveID", SqlDbType.VarChar, billReceiveID);
+                db.AddOutParameter(dbCommandWrapper, spStatusParam, DbType.String, 10);
+
+                var ds = db.ExecuteDataSet(dbCommandWrapper);
+
+                if (!db.GetParameterValue(dbCommandWrapper, spStatusParam).IsNullOrZero())
+                {
+                    errorNumber = db.GetParameterValue(dbCommandWrapper, spStatusParam).PrefixErrorCode();
+                }
+                else
+                {
+                    if (ds.Tables[0].Rows.Count > 0)
+                    {
+                        DataTable dt1 = ds.Tables[0];
+                        docList = dt1.AsEnumerable().Select(reader => new DSM_DocProperty
+                        {
+                            DocPropertyID = reader.GetString("DocPropertyID"),
+                            DocPropertyName = reader.GetString("DocPropertyName")
+                        }).ToList();
+                    }
+                }
+            }
+            return docList;
+        }
 
     }
 }

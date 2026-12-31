@@ -38,10 +38,10 @@ namespace SILDMS.Web.UI.Areas.VendorSelectionModule.Controllers
 
 
 
-        public async Task<dynamic> GetUploadedBill(string benchInfo = null, int page = 1, int itemsPerPage = 5, string search = null, string sortBy = "BillRecDate", bool reverse = true)
+        public async Task<dynamic> GetUploadedBill(string benchInfo = null, int page = 1, int itemsPerPage = 5, string search = null,string status=null, string sortBy = "BillRecDate", bool reverse = true)
         {
             var bills = new List<BPS_BillSummery>();
-            await Task.Run(() => _iVendorBillUploadList.GetUploadedBill(benchInfo, _userId, page, itemsPerPage, search, sortBy, reverse, out bills));
+            await Task.Run(() => _iVendorBillUploadList.GetUploadedBill(benchInfo, _userId, page, itemsPerPage, search,status, sortBy, reverse, out bills));
             return Json(new { result = bills, totalItems = bills.First().totalPages, InvoiceAmtTotal = bills.First().InvoiceAmtTotal }, JsonRequestBehavior.AllowGet);
         }
 

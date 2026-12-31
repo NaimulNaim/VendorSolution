@@ -15,5 +15,10 @@ namespace SILDMS.DataAccess.BillSubmitData
         BPS_NewBillReturnData AddDocumentInfo(DocumentsInfo _modelDocumentsInfo,
     string _selectedPropID, List<DocMetaValue> _docMetaValues,
     string _action, out string _errorNumber);
+
+        BPS_POHeader GetLastBillInfo(string BillTrackNo, out string _errorNumber);
+
+
+        List<DSM_DocProperty> FindScannedDocumentInfoForBill(string UserID, string billReceiveID, out string errorNumber);
     }
 }

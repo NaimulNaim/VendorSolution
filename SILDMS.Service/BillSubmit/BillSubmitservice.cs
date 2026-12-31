@@ -55,5 +55,31 @@ namespace SILDMS.Service.BillSubmit
             return ValidationResult.Success;
         }
 
+
+        public ValidationResult FindScannedDocumentInfoForBill(string UserID, string billReceiveID, out List<DSM_DocProperty> docList)
+        {
+            docList = billSubmitDataService.FindScannedDocumentInfoForBill(UserID, billReceiveID, out _errorNumber);
+            if (_errorNumber.Length > 0)
+            {
+                return new ValidationResult(_errorNumber, _localizationService.GetResource(_errorNumber));
+            }
+            return ValidationResult.Success;
+        }
+
+        public ValidationResult GetLastBillInfo(string BillTrackNo, out BPS_POHeader list)
+        {
+            list = billSubmitDataService.GetLastBillInfo
+                (BillTrackNo, out _errorNumber);
+
+            if (_errorNumber.Length > 0)
+            {
+                return new ValidationResult(_errorNumber,
+                    _localizationService.GetResource(_errorNumber));
+            }
+
+            return ValidationResult.Success;
+        }
+
+
     }
 }

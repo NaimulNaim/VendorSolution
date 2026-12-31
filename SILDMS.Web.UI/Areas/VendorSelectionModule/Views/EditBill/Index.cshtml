@@ -37,7 +37,7 @@
 
 <div ng-controller="BillEditCtrl">
     <div class="box-header with-border">
-        <h3 class="box-title">{{viewOnly ? "View Bill" : "Edit Bill"}} : {{m.BillTrackingNo}}</h3>
+        <h3 class="box-title">{{viewOnly ? "View Vendor Bill" : "Edit Vendor Bill"}} : {{m.BillTrackingNo}}</h3>
 
         <button type="button" class="btn btn-success btn-sm btn-flat pull-right" ng-if="loaded && !viewOnly" ng-disabled="loading" ng-click="UpdateBill()"><i class="fa fa-save"></i> Update</button>
     </div>
@@ -159,7 +159,7 @@
             <div class="col-md-12">
                 <div class="box box-success">
                     <div class="box-header with-border">
-                        <h3 class="box-title">ATTACH DOCUMENTS</h3>
+                        <h3 class="box-title">Upload DOCUMENTS</h3>
                     </div>
                     <div class="box-body">
                         <p class="text-muted" ng-if="!(docPropertyForSpecificDocType | filter:{IsSelected:true}).length">
@@ -230,7 +230,7 @@
 </div>
 
 <script type="text/javascript">
-    app.controller('BillEditCtrl', function ($scope, $http, $timeout) {
+    app.controller('BillEditCtrl', function ($scope, $http, $timeout, $uibModal) {
         applySecurity();
 
         function query(name) {
@@ -303,32 +303,34 @@
             window.location.replace('/VendorSelectionModule/BillSubmit/Index');
         }
 
-        function printSlip() {
-        var fileName = $scope.SlipModel.BillTrackingNo || 'BillUploadSlip';
-var oldTitle = document.title;
-var frame = $('<iframe style="position:fixed;width:0;height:0;border:0"></iframe>').appendTo('body')[0];
-var doc = frame.contentWindow.document;
-doc.open();
-doc.write('<html><head><title>' + fileName + '</title><style>'
-    + '@@page{margin:0}'            // no browser header or footer
-    + 'body{font-family:Arial;margin:0;padding:15mm}'
-    + 'table{width:100%}td{vertical-align:top;padding:2px 8px}'
-    + '</style></head><body>'
-    + document.getElementById('VendorSlipTable').outerHTML + '</body></html>');
-doc.close();
-$timeout(function () {
-    // runs when the print dialog closes, whether printed or cancelled
-    frame.contentWindow.onafterprint = function () {
-        setTimeout(function () {
-            document.title = oldTitle;
-            $(frame).remove();
-            if (done) { done(); }
-        }, 100);
-    };
-    document.title = fileName;      // Chrome takes the file name from the main page
-    frame.contentWindow.focus();
-    frame.contentWindow.print();
-}, 300);
+        function printSlip(done) {
+            var fileName = $scope.SlipModel.BillTrackingNo || 'BillUploadSlip';
+            var oldTitle = document.title;
+            var frame = $('<iframe style="position:fixed;width:0;height:0;border:0"></iframe>').appendTo('body')[0];
+            var doc = frame.contentWindow.document;
+
+            doc.open();
+            doc.write('<html><head><title>' + fileName + '</title><style>'
+                + '@@page{margin:0}'            // no browser header or footer
+                + 'body{font-family:Arial;margin:0;padding:15mm}'
+                + 'table{width:100%}td{vertical-align:top;padding:2px 8px}'
+                + '</style></head><body>'
+                + document.getElementById('VendorSlipTable').outerHTML + '</body></html>');
+            doc.close();
+
+            $timeout(function () {
+                // runs when the print dialog closes, whether printed or cancelled
+                frame.contentWindow.onafterprint = function () {
+                    setTimeout(function () {
+                        document.title = oldTitle;
+                        $(frame).remove();
+                        if (done) { done(); }
+                    }, 100);
+                };
+                document.title = fileName;      // Chrome takes the file name from the main page
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            }, 300);
         }
 
         function showSlip(header) {
@@ -338,17 +340,49 @@ $timeout(function () {
             $(".btnBarcode").barcode(header.BillTrackingNo, "code39");
             $timeout(function () {   // after Angular has filled the slip
                 $scope.loading = false;
-                printSlip();
-            }, 500);
+                printSlip(goToBillSubmit);
+            }, 500)
         }
 
         $scope.openFileViewer = function (documentId) {
             window.open(base + 'ViewDocument?billId=' + billId + '&documentId=' + documentId, '_blank');
         };
 
+        //$scope.deleteAttachedDocument = function (doc) {
+        //    if (confirm("Remove this document when you click Update?")) { doc.IsSelected = false; }
+        //};
+
         $scope.deleteAttachedDocument = function (doc) {
-            if (confirm("Remove this document when you click Update?")) { doc.IsSelected = false; }
+            var modalScope = $scope.$new();
+            modalScope.doc = doc;
+
+            $uibModal.open({
+                scope: modalScope,
+                size: 'sm',
+                template:
+                    '<div class="modal-header">' +
+                    '  <button type="button" class="close" ng-click="$dismiss()">&times;</button>' +
+                    '  <h4 class="modal-title"><i class="fa fa-trash text-danger"></i> Remove Document</h4>' +
+                    '</div>' +
+                    '<div class="modal-body">' +
+                    '  <p>Are you sure you want to remove this attached document?</p>' +
+                    '</div>' +
+                    '<div class="modal-footer">' +
+                    '  <button type="button" class="btn btn-default btn-sm" ng-click="$dismiss()">Cancel</button>' +
+                    '  <button type="button" class="btn btn-danger btn-sm" ng-click="$close()">' +
+                    '    <i class="fa fa-trash"></i> Remove' +
+                    '  </button>' +
+                    '</div>'
+            }).result
+                .then(function () {
+                    doc.IsSelected = false;
+                }, angular.noop)
+                .finally(function () {
+                    modalScope.$destroy();
+                });
         };
+
+
 
         $scope.UpdateBill = function () {
             var amount = number("#InvoiceAmount"), mushakAmount = number("#MushakAmount");
